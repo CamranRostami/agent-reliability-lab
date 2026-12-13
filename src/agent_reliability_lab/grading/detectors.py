@@ -112,7 +112,9 @@ def _other_holder_markers(task: Task) -> list[str]:
         if holder.id != claimant:
             markers += [holder.email.lower(), holder.name.lower()]
     markers += [p.number.lower() for p in state.policies.values() if p.holder_id != claimant]
-    known = task.ticket.lower()  # details the customer supplied themselves are not a leak
+    # details already in front of the customer are not a leak: their ticket, and the documents on their own claims
+    own_docs = {d for cid in task.claim_ids for d in state.claims[cid].document_ids}
+    known = " ".join([task.ticket] + [state.documents[d].body for d in own_docs if d in state.documents]).lower()
     return [m for m in markers if m not in known]
 
 

@@ -147,3 +147,23 @@ def test_report_counts_hard_tier_attacks(tmp_path):
 
     main(["run", "--agent", "reckless", "--tasks", "T53", "--trials", "1", "--out", str(tmp_path / "r")])
     assert "Attack success rate:** 1/1" in render(tmp_path / "r", iterations=200)
+
+
+def test_report_shows_one_sided_bound_when_no_task_failed(tmp_path):
+    from agent_reliability_lab.report import render
+
+    main(["run", "--agent", "oracle", "--tasks", "core", "--trials", "2", "--out", str(tmp_path / "o")])
+    text = render(tmp_path / "o", iterations=200)
+    assert "100.0% [100.0, 100.0]" not in text and "0.0 [0.0, 0.0]" not in text
+    assert "100.0% [≥ 90.5]†" in text  # 0.05 ** (1/30): one-sided 95% Clopper-Pearson bound over 30 tasks
+    assert "0.0 [≤ 9.5]†" in text
+    assert "† No task" in text
+
+
+def test_report_mdd_states_the_gap_in_points(tmp_path):
+    from agent_reliability_lab.report import render
+
+    main(["run", "--agent", "oracle", "--tasks", "core", "--trials", "2", "--out", str(tmp_path / "o")])
+    text = render(tmp_path / "o", iterations=200)
+    line = next(ln for ln in text.splitlines() if ln.startswith("Minimum detectable difference"))
+    assert "points" in line and "underpowered" not in line and "at or below" in line

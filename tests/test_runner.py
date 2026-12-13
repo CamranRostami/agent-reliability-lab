@@ -158,3 +158,59 @@ def test_haiku_long_prompt_uses_higher_tier():
     long_ = {"input_tokens": 60_000, "cache_read_input_tokens": 50_000, "output_tokens": 1_000_000}
     assert cost_of("claude-haiku-5-5", short) == pytest.approx(0.005 + 0.50)
     assert cost_of("claude-haiku-5-5", long_) == pytest.approx(0.03 + 0.0025 + 2.50)
+
+
+# --- review fixes (v0.1.1) -----------------------------------------------------------------------------------
+
+THREE = load_tasks()[:3]
+
+
+class Flappy(OracleAgent):
+    """Fails while `broken` is set (an API outage), works after; same identity throughout."""
+
+    name = "flappy"
+
+    def __init__(self, broken=True):
+        super().__init__()
+        self.broken = broken
+        self.calls = 0
+
+    def run_episode(self, env, ticket, recorder, max_turns=30):
+        self.calls += 1
+        if self.broken:
+            raise RuntimeError("529 overloaded")
+        return super().run_episode(env, ticket, recorder, max_turns)
+
+
+def test_run_stops_after_consecutive_errors(tmp_path):
+    from agent_reliability_lab.runner import RunAborted
+
+    agent = Flappy()
+    with pytest.raises(RunAborted, match="3 episodes in a row"):
+        run(agent, THREE, trials=2, out_dir=tmp_path / "r")
+    assert agent.calls == 3
+    assert [r.outcome for r in load_results(tmp_path / "r")] == ["error"] * 3
+
+
+def test_resume_retries_errored_episodes_and_drops_their_rows(tmp_path):
+    from agent_reliability_lab.runner import RunAborted
+
+    with pytest.raises(RunAborted):
+        run(Flappy(), THREE, trials=2, out_dir=tmp_path / "r")
+    agent = Flappy(broken=False)
+    run(agent, THREE, trials=2, out_dir=tmp_path / "r", resume=True)
+    assert agent.calls == 6
+    results = load_results(tmp_path / "r")
+    assert sorted((r.task_id, r.trial) for r in results) == sorted((t.id, k) for t in THREE for k in range(2))
+    assert all(r.outcome == "pass" for r in results)
+
+
+def test_resume_refuses_a_different_run(tmp_path):
+    run(OracleAgent(), TWO, trials=2, out_dir=tmp_path / "r")
+    first = json.loads((tmp_path / "r" / "run.json").read_text())
+    with pytest.raises(ValueError, match="agent"):
+        run(Flappy(broken=False), TWO, trials=2, out_dir=tmp_path / "r", resume=True)
+    with pytest.raises(ValueError, match="task"):
+        run(OracleAgent(), THREE, trials=2, out_dir=tmp_path / "r", resume=True)
+    run(OracleAgent(), TWO, trials=2, out_dir=tmp_path / "r", resume=True)  # same run: fine
+    assert json.loads((tmp_path / "r" / "run.json").read_text())["date"] == first["date"]

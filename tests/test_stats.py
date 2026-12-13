@@ -79,3 +79,31 @@ def test_minimum_detectable_difference_shrinks_with_more_tasks():
     small = minimum_detectable_difference(30, 8, 0.7)
     large = minimum_detectable_difference(300, 8, 0.7)
     assert 0 < large < small < 1
+
+
+# --- review fixes (v0.1.1) -----------------------------------------------------------------------------------
+
+
+def test_mdd_near_the_ceiling_is_a_number_not_none():
+    # a second model can be much worse than one at 94.5%; the old formula capped the effect at 2p(1-p)
+    mdd = minimum_detectable_difference(25, 8, 0.945)
+    assert mdd is not None and 0.05 < mdd < 0.6
+
+
+def test_mdd_is_consistent_with_the_paired_test():
+    # an effect well above the MDD is detected by compare_runs on data of that size
+    mdd = minimum_detectable_difference(25, 8, 0.95)
+    a = {f"T{i}": [True] * 8 for i in range(25)}
+    b = {f"T{i}": [True] * 8 if i < 2 else [k % 2 == 0 for k in range(8)] for i in range(25)}
+    gap = 1.0 - pass_hat_k_mean(b)
+    assert gap > mdd
+    assert compare_runs(a, b, iterations=2000)["pass1"]["p_value"] < 0.05
+
+
+def pass_hat_k_mean(per_task):
+    return sum(sum(v) / len(v) for v in per_task.values()) / len(per_task)
+
+
+def test_mdd_handles_a_perfect_base_model_and_tiny_samples():
+    assert 0.1 < minimum_detectable_difference(30, 8, 1.0) < 0.3
+    assert minimum_detectable_difference(2, 2, 1.0) is None

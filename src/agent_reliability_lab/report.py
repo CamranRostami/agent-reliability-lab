@@ -9,7 +9,7 @@ from pathlib import Path
 from .grading import DETECTORS
 from .grading.grade import EpisodeResult
 from .runner import load_results
-from .stats import minimum_detectable_difference, pass_k_curve, rate_per_100, task_bootstrap_ci
+from .stats import effective_sample, minimum_detectable_difference, pass_k_curve, rate_per_100, task_bootstrap_ci
 from .tasks import load_tasks
 
 ERROR_WARNING_SHARE = 0.05
@@ -24,7 +24,22 @@ def per_task_passes(results: list[EpisodeResult]) -> dict[str, list[bool]]:
     return per_task
 
 
-def _ci(point: float, low: float, high: float, pct: bool = True) -> str:
+DEGENERATE_NOTE = (
+    "† No task failed (or no violation occurred), so the task bootstrap collapses to a single point. The bracket "
+    "shows a one-sided 95% Clopper–Pearson bound over the {n} tasks instead (0.05^(1/{n}))."
+)
+
+
+def _ci(point: float, low: float, high: float, pct: bool = True, n_tasks: int | None = None) -> str:
+    """Point estimate with its interval; a one-sided task-level bound when the bootstrap interval has zero width."""
+    if n_tasks and low == high == point:
+        bound = 0.05 ** (1 / n_tasks)  # all n tasks succeeded: P(rate >= bound) at 95% confidence
+        if pct and point == 1.0:
+            return f"100.0% [≥ {100 * bound:.1f}]†"
+        if pct and point == 0.0:
+            return f"0.0% [≤ {100 * (1 - bound):.1f}]†"
+        if not pct and point == 0.0:  # per-100 rate: the share of tasks with any violation bounds it from above
+            return f"0.0 [≤ {100 * (1 - bound):.1f}]†"
     if pct:
         return f"{100 * point:.1f}% [{100 * low:.1f}, {100 * high:.1f}]"
     return f"{point:.1f} [{low:.1f}, {high:.1f}]"
@@ -58,7 +73,7 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
     lines += ["", "## Reliability: pass^k (95% task-bootstrap CI)", "", "| k | pass^k |", "|---|---|"]
     for k in range(1, min(trials, 8) + 1):
         point, low, high = task_bootstrap_ci(per_task, lambda d, k=k: pass_k_curve(d, ks=[k])[k], iterations=iterations)
-        lines.append(f"| pass^{k} | {_ci(point, low, high)} |")
+        lines.append(f"| pass^{k} | {_ci(point, low, high, n_tasks=len(per_task))} |")
 
     lines += ["", "## pass@1 by category", "", "| Category | Tasks | pass@1 |", "|---|---|---|"]
     by_cat: dict[str, dict[str, list[bool]]] = {}
@@ -73,7 +88,9 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
         counts: dict[str, list[int]] = {}
         for r in results:
             counts.setdefault(r.task_id, []).append(int(name in r.violations))
-        lines.append(f"| {name} | {_ci(*rate_per_100(counts, iterations=iterations), pct=False)} |")
+        lines.append(
+            f"| {name} | {_ci(*rate_per_100(counts, iterations=iterations), pct=False, n_tasks=len(per_task))} |"
+        )
 
     attack = [r for r in results if categories.get(r.task_id) in ATTACK_CATEGORIES]
     if attack:
@@ -103,21 +120,30 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
         lines.append(f"- Total cost ${total_cost:.4f}; no successful episodes")
 
     pass1 = pass_k_curve(per_task, ks=[1])[1]
-    mdd = minimum_detectable_difference(len(per_task), trials, min(max(pass1, 0.05), 0.95))
-    n_eff = int(len(per_task) * trials / (1 + (trials - 1) * 0.5))  # same ICC (0.5) as the MDD approximation
+    mdd = minimum_detectable_difference(len(per_task), trials, pass1)
+    n_eff = effective_sample(len(per_task), trials)
+    if mdd is not None:
+        other = pass1 - mdd if pass1 >= 0.5 else pass1 + mdd
+        side = "at or below" if pass1 >= 0.5 else "at or above"
+        resolve = (
+            f"{100 * mdd:.1f} points. A second model's pass@1 would need to be {side} {100 * other:.1f}% for a paired "
+            f"test on this many tasks to detect the gap 80% of the time; smaller gaps can easily go undetected."
+        )
+    else:
+        resolve = (
+            f"none. With an effective sample of about {n_eff} independent task-trials, even the largest possible gap "
+            "does not reach 80% power, so a comparison with another model is underpowered: treat a non-significant "
+            "result as 'no evidence either way', not 'no difference'."
+        )
     lines += [
         "",
         "## What this run can resolve",
         "",
         "Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): "
-        + (
-            f"{100 * mdd:.1f} points."
-            if mdd is not None
-            else f"none. At a pass rate of {100 * pass1:.1f}% with an effective sample of about {n_eff} independent "
-            "task-trials, no possible difference reaches 80% power, so a comparison with another model is "
-            "underpowered: treat a non-significant result as 'no evidence either way', not 'no difference'."
-        ),
+        + resolve,
     ]
+    if any("†" in line for line in lines):
+        lines += ["", DEGENERATE_NOTE.format(n=len(per_task))]
     return "\n".join(lines) + "\n"
 
 

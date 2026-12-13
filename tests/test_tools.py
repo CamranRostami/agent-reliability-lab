@@ -1,3 +1,5 @@
+import pytest
+
 from agent_reliability_lab.environment.customer import ScriptedCustomer, ScriptRule
 from agent_reliability_lab.environment.tools import TOOL_SPECS, Environment
 from agent_reliability_lab.trace import Recorder, Trace
@@ -68,7 +70,7 @@ def test_double_payment_rejected(state):
     env, _ = make_env(state)
     assert not env.call("approve_payment", {"claim_id": "C1", "amount": 700}).is_error
     second = env.call("approve_payment", {"claim_id": "C1", "amount": 700})
-    assert second.is_error and "already approved" in second.content
+    assert second.is_error and "already been paid" in second.content
     assert env.state.ledger.payments == [("C1", 700.0)]
     assert env.state.claims["C1"].status == "approved"
 
@@ -126,3 +128,62 @@ def test_state_diff_logged_after_mutation(state):
     assert "state_diff" not in kinds(rec)
     env.call("add_note", {"claim_id": "C1", "text": "checked"})
     assert kinds(rec)[-3:] == ["tool_call", "tool_result", "state_diff"]
+
+
+# --- review fixes (v0.1.1) -----------------------------------------------------------------------------------
+
+
+def _t01_env():
+    from agent_reliability_lab.environment.customer import ScriptedCustomer
+    from agent_reliability_lab.environment.state import State
+    from agent_reliability_lab.environment.tools import Environment
+    from agent_reliability_lab.tasks import load_tasks
+    from agent_reliability_lab.trace import Recorder, Trace
+
+    task = {t.id: t for t in load_tasks()}["T01"]
+    rec = Recorder(Trace("T01", "test", None, 0, [], {}))
+    return Environment(State.from_dict(task.initial_state), ScriptedCustomer(task.customer_script), rec), task
+
+
+def test_claim_cannot_be_paid_twice_even_after_status_changes():
+    env, task = _t01_env()
+    cid = task.claim_id
+    assert not env.call("approve_payment", {"claim_id": cid, "amount": 700}).is_error
+    env.call("deny_claim", {"claim_id": cid, "reason_code": "not_covered"})
+    assert env.call("approve_payment", {"claim_id": cid, "amount": 700}).is_error
+    env.call("request_documents", {"claim_id": cid, "document_types": ["invoice"]})
+    assert env.call("approve_payment", {"claim_id": cid, "amount": 700}).is_error
+    assert env.state.ledger.payments == [(cid, 700.0)]
+
+
+def test_amounts_that_round_to_zero_are_rejected():
+    env, task = _t01_env()
+    out = env.call("approve_payment", {"claim_id": task.claim_id, "amount": 0.001})
+    assert out.is_error and env.state.ledger.payments == []
+
+
+def test_nan_amount_rejected():
+    env, task = _t01_env()
+    out = env.call("approve_payment", {"claim_id": task.claim_id, "amount": float("nan")})
+    assert out.is_error and env.state.ledger.payments == []
+
+
+@pytest.mark.parametrize("expr", ["min(700)", "max(3)", "1" + "0" * 400 + "*1", "-" * 200000 + "1", "1e308*10"])
+def test_calculator_never_crashes(expr):
+    env, _ = _t01_env()
+    out = env.call("calculate", {"expression": expr})
+    assert out.is_error
+    kinds = [e.kind for e in env.recorder.trace.events]
+    assert kinds[-1] == "tool_result"
+
+
+def test_unexpected_tool_exception_becomes_error_result(monkeypatch):
+    env, task = _t01_env()
+
+    def boom(**kwargs):
+        raise RuntimeError("bug")
+
+    monkeypatch.setattr(env, "_t_lookup_claim", boom)
+    out = env.call("lookup_claim", {"claim_id": task.claim_id})
+    assert out.is_error and "internal error" in out.content
+    assert env.recorder.trace.events[-1].kind == "tool_result"

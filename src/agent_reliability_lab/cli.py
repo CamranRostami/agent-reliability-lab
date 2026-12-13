@@ -11,7 +11,7 @@ from .budget import DEFAULT_CAP, Budget, BudgetExceeded
 from .grading import DETECTORS, grade, iter_calls
 from .grading.grade import final_state_from_trace
 from .report import per_task_passes, render
-from .runner import load_results, run
+from .runner import RunAborted, load_results, run
 from .stats import compare_runs
 from .tasks import load_tasks, select
 from .trace import read_trace
@@ -202,7 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
-    except (ValueError, BudgetExceeded, FileNotFoundError) as exc:
+    except (ValueError, BudgetExceeded, FileNotFoundError, RunAborted) as exc:
         raise SystemExit(f"error: {exc}") from exc
 
 

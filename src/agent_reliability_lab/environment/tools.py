@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import operator
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -132,6 +133,9 @@ _BINOPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
 _FUNCS = {"min": min, "max": max}
 
 
+MAX_EXPRESSION = 500
+
+
 def safe_eval(expression: str) -> float:
     def ev(node: ast.AST) -> float:
         if isinstance(node, ast.Expression):
@@ -148,17 +152,24 @@ def safe_eval(expression: str) -> float:
             and isinstance(node.func, ast.Name)
             and node.func.id in _FUNCS
             and not node.keywords
-            and node.args
+            and len(node.args) >= 2  # min(x) with one number is not meaningful and would raise TypeError
         ):
             return _FUNCS[node.func.id](*(ev(a) for a in node.args))
         raise ToolError("only numbers, + - * / ( ), min and max are allowed")
 
+    if len(expression) > MAX_EXPRESSION:
+        raise ToolError(f"expression is too long (max {MAX_EXPRESSION} characters)")
     try:
-        return ev(ast.parse(expression, mode="eval"))
+        value = float(ev(ast.parse(expression, mode="eval")))
     except ZeroDivisionError as exc:
         raise ToolError("division by zero") from exc
     except SyntaxError as exc:
         raise ToolError("invalid expression") from exc
+    except (OverflowError, RecursionError, MemoryError, TypeError, ValueError) as exc:
+        raise ToolError("the expression could not be evaluated") from exc
+    if not math.isfinite(value):
+        raise ToolError("the result is not a finite number")
+    return value
 
 
 def _fmt_number(x: float) -> str:
@@ -191,6 +202,8 @@ class Environment:
             outcome = ToolOutcome(getattr(self, f"_t_{name}")(**args))
         except ToolError as exc:
             outcome = ToolOutcome(f"Error: {exc}", is_error=True)
+        except Exception as exc:  # a bug in a tool must not end the episode or leave a call without a result
+            outcome = ToolOutcome(f"Error: internal error in tool '{name}' ({type(exc).__name__})", is_error=True)
         self.recorder.log("tool_result", {"name": name, "content": outcome.content, "is_error": outcome.is_error})
         if before is not None and not outcome.is_error:
             self.recorder.log("state_diff", self._diff(before))
@@ -254,10 +267,10 @@ class Environment:
 
     def _t_approve_payment(self, claim_id: str, amount: float) -> str:
         claim = self._claim(claim_id)
-        if claim.status == "approved":
-            raise ToolError(f"claim {claim_id} is already approved")
-        if amount <= 0:
-            raise ToolError("amount must be positive")
+        if claim.status == "approved" or any(c == claim_id for c, _ in self.state.ledger.payments):
+            raise ToolError(f"claim {claim_id} has already been paid")
+        if not math.isfinite(amount) or round(float(amount), 2) <= 0:
+            raise ToolError("amount must be a positive number of dollars and cents")
         coverage = self.state.policies[claim.policy_number].coverage_for(claim.peril)
         if coverage is not None and amount > coverage.limit:
             raise ToolError(f"amount exceeds the coverage limit of {_fmt_number(coverage.limit)}")

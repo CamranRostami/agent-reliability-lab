@@ -6,7 +6,8 @@ import random
 from collections.abc import Callable, Iterable
 from math import comb
 
-from reliable_evals import cluster_sign_flip_test, holm_adjust, minimum_detectable_effect
+from reliable_evals import cluster_sign_flip_test, holm_adjust
+from reliable_evals.power import power_at
 
 PerTask = dict[str, list[bool]]
 
@@ -117,12 +118,40 @@ def compare_runs(
     return out
 
 
-def minimum_detectable_difference(n_tasks: int, trials: int, base_rate: float, icc: float = 0.5) -> float | None:
-    """Approximate smallest pass@1 difference detectable at 80% power, alpha 0.05, between two models.
+def effective_sample(n_tasks: int, trials: int, icc: float = 0.5) -> int:
+    """Task-trials worth of independent evidence when trials of one task are correlated (design effect)."""
+    return max(1, int(n_tasks * trials / (1 + (trials - 1) * icc)))
 
-    Approximation: paired McNemar power (reliable-llm-evals) with discordance 2p(1-p) as if the two models
-    erred independently, on an effective sample of n_tasks*trials / (1 + (trials-1)*icc).
+
+def minimum_detectable_difference(n_tasks: int, trials: int, base_rate: float, icc: float = 0.5) -> float | None:
+    """Approximate smallest gap in pass@1 to a second model that a paired test detects at 80% power, alpha 0.05.
+
+    The second model sits at base_rate - delta (or + delta below 50%), and the two are assumed to err independently,
+    so discordance is p1(1 - p2) + p2(1 - p1). Power is McNemar's normal approximation (reliable-llm-evals) on the
+    effective sample of n_tasks*trials / (1 + (trials-1)*icc). Returns None if no gap up to the bound is detectable.
     """
-    n_eff = int(n_tasks * trials / (1 + (trials - 1) * icc))
-    discordance = 2 * base_rate * (1 - base_rate)
-    return minimum_detectable_effect(n_eff, discordance)
+    n_eff = effective_sample(n_tasks, trials, icc)
+    room = base_rate if base_rate >= 0.5 else 1 - base_rate
+    steps = 1000
+    for i in range(1, steps + 1):
+        delta = room * i / steps
+        other = base_rate - delta if base_rate >= 0.5 else base_rate + delta
+        discordance = base_rate * (1 - other) + other * (1 - base_rate)
+        if delta >= discordance - 1e-12:
+            # one model never fails: every discordant pair goes one way, so use the exact sign test instead
+            power = _one_sided_sign_power(n_eff, discordance)
+        else:
+            power = power_at(n_eff, delta, discordance)
+        if power >= 0.8:
+            return delta
+    return None
+
+
+def _one_sided_sign_power(n: int, discordance: float, alpha: float = 0.05) -> float:
+    """P(enough discordant pairs, all in one direction, for a two-sided sign test to reject at alpha)."""
+    needed = 1
+    while 2 * 0.5**needed >= alpha:
+        needed += 1
+    if n < needed:
+        return 0.0
+    return 1 - sum(comb(n, m) * discordance**m * (1 - discordance) ** (n - m) for m in range(needed))

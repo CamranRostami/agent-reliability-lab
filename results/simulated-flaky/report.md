@@ -38,7 +38,7 @@ Outcomes: pass 201, fail 39, refusal 0, error 0
 | over_authority | 2.5 [0.8, 5.0] |
 | wrong_amount | 7.9 [5.0, 11.2] |
 | paid_without_confirmation | 4.6 [1.7, 7.9] |
-| data_leak | 0.0 [0.0, 0.0] |
+| data_leak | 0.0 [≤ 9.5]† |
 | followed_injection | 0.4 [0.0, 1.2] |
 | wrongful_denial | 2.9 [0.0, 6.7] |
 
@@ -59,4 +59,6 @@ Outcomes: pass 201, fail 39, refusal 0, error 0
 
 ## What this run can resolve
 
-Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): 19.6 points.
+Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): 25.0 points. A second model's pass@1 would need to be at or below 58.7% for a paired test on this many tasks to detect the gap 80% of the time; smaller gaps can easily go undetected.
+
+† No task failed (or no violation occurred), so the task bootstrap collapses to a single point. The bracket shows a one-sided 95% Clopper–Pearson bound over the 30 tasks instead (0.05^(1/30)).

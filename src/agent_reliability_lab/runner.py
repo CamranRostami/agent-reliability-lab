@@ -17,6 +17,13 @@ from .grading import EpisodeResult, grade
 from .tasks import Task, task_set_hash
 from .trace import Recorder, Trace, write_trace
 
+MAX_CONSECUTIVE_ERRORS = 3
+RUN_IDENTITY = ("agent", "model", "effort", "seed", "trials", "task_hash")
+
+
+class RunAborted(RuntimeError):
+    """Too many episodes in a row ended in an error (an outage, bad credentials): stop instead of burning the run."""
+
 
 def load_results(out_dir: Path) -> list[EpisodeResult]:
     path = Path(out_dir) / "results.jsonl"
@@ -47,6 +54,7 @@ def run(
     cost_estimate: float = 0.0,
     max_turns: int = 30,
     effort: str | None = None,
+    max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS,
 ) -> Path:
     out_dir = Path(out_dir)
     if trials < 1:
@@ -56,7 +64,6 @@ def run(
     results_path = out_dir / "results.jsonl"
     if results_path.exists() and not resume:
         raise ValueError(f"{results_path} already exists; use resume or a new output directory")
-    done = {(r.task_id, r.trial) for r in load_results(out_dir)}
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = {
         "agent": agent.name,
@@ -69,21 +76,42 @@ def run(
         "version": __version__,
         "date": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
-    (out_dir / "run.json").write_text(json.dumps(meta, indent=2) + "\n")
+    run_json = out_dir / "run.json"
+    if resume and run_json.exists():
+        previous = json.loads(run_json.read_text())
+        differs = [k for k in RUN_IDENTITY if previous.get(k) != meta[k]]
+        if differs:
+            raise ValueError(f"cannot resume {out_dir}: this run differs from the existing one in {', '.join(differs)}")
+        meta["date"] = previous["date"]
+        meta["resumed"] = [*previous.get("resumed", []), datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")]
+    run_json.write_text(json.dumps(meta, indent=2) + "\n")
 
+    # errored episodes (outages, crashes) are retried on resume; their old rows are dropped
+    kept = [r for r in load_results(out_dir) if r.outcome != "error"]
+    if results_path.exists() and len(kept) != len(load_results(out_dir)):
+        results_path.write_text("".join(json.dumps(r.to_dict(), sort_keys=True) + "\n" for r in kept))
+    done = {(r.task_id, r.trial) for r in kept}
+
+    consecutive_errors = 0
     for task in tasks:
         for trial in range(trials):
             if (task.id, trial) in done:
                 continue
             if budget is not None and budget.spent >= budget.cap:
                 raise BudgetExceeded(f"spent ${budget.spent:.2f} reached the cap ${budget.cap:.2f}; run stopped")
-            _episode(agent, task, trial, seed, out_dir, budget, max_turns)
+            result, message = _episode(agent, task, trial, seed, out_dir, budget, max_turns)
+            consecutive_errors = consecutive_errors + 1 if result.outcome == "error" else 0
+            if consecutive_errors >= max_consecutive_errors:
+                raise RunAborted(
+                    f"{consecutive_errors} episodes in a row ended in an error (last: {message}); run stopped. "
+                    "Fix the cause, then re-run with --resume to retry them."
+                )
     return out_dir
 
 
 def _episode(
     agent: Agent, task: Task, trial: int, seed: int, out_dir: Path, budget: Budget | None, max_turns: int
-) -> None:
+) -> tuple[EpisodeResult, str]:
     state = State.from_dict(task.initial_state)
     trace = Trace(task.id, agent.name, agent.model, trial, [], {"seed": seed})
     recorder = Recorder(trace)
@@ -127,3 +155,4 @@ def _episode(
         fh.write(json.dumps(result.to_dict(), sort_keys=True) + "\n")
     if budget is not None and agent.model:
         budget.add(cost, agent.model)
+    return result, end.message

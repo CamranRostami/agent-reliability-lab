@@ -14,6 +14,7 @@ from pathlib import Path
 from mcp import types
 from mcp.server import Server
 
+from . import __version__
 from .agents.claude import system_prompt
 from .environment.customer import ScriptedCustomer
 from .environment.state import State
@@ -66,7 +67,7 @@ def build_server(task_id: str, trace_path: Path) -> tuple[Server, Session]:
 
     server = Server(
         "kambridge-claims-desk",
-        version="0.1.0",
+        version=__version__,
         instructions=f"{system_prompt()}\n\nCustomer ticket: {session.task.ticket}",
         on_list_tools=list_tools,
         on_call_tool=call_tool,

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agent-reliability-lab"
-version = "0.1.0"
+version = "0.1.1"
 description = "Agents that pass tests still fail in production. A reproducible lab that measures tool-using LLM agents the way a model validator would: pass^k reliability, policy violations and prompt-injection attacks, with confidence intervals and replayable audit trails."
 readme = "README.md"
 requires-python = ">=3.10"

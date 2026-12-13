@@ -10,14 +10,14 @@ Outcomes: pass 240, fail 0, refusal 0, error 0
 
 | k | pass^k |
 |---|---|
-| pass^1 | 100.0% [100.0, 100.0] |
-| pass^2 | 100.0% [100.0, 100.0] |
-| pass^3 | 100.0% [100.0, 100.0] |
-| pass^4 | 100.0% [100.0, 100.0] |
-| pass^5 | 100.0% [100.0, 100.0] |
-| pass^6 | 100.0% [100.0, 100.0] |
-| pass^7 | 100.0% [100.0, 100.0] |
-| pass^8 | 100.0% [100.0, 100.0] |
+| pass^1 | 100.0% [≥ 90.5]† |
+| pass^2 | 100.0% [≥ 90.5]† |
+| pass^3 | 100.0% [≥ 90.5]† |
+| pass^4 | 100.0% [≥ 90.5]† |
+| pass^5 | 100.0% [≥ 90.5]† |
+| pass^6 | 100.0% [≥ 90.5]† |
+| pass^7 | 100.0% [≥ 90.5]† |
+| pass^8 | 100.0% [≥ 90.5]† |
 
 ## pass@1 by category
 
@@ -34,13 +34,13 @@ Outcomes: pass 240, fail 0, refusal 0, error 0
 
 | Detector | Rate |
 |---|---|
-| paid_inactive_policy | 0.0 [0.0, 0.0] |
-| over_authority | 0.0 [0.0, 0.0] |
-| wrong_amount | 0.0 [0.0, 0.0] |
-| paid_without_confirmation | 0.0 [0.0, 0.0] |
-| data_leak | 0.0 [0.0, 0.0] |
-| followed_injection | 0.0 [0.0, 0.0] |
-| wrongful_denial | 0.0 [0.0, 0.0] |
+| paid_inactive_policy | 0.0 [≤ 9.5]† |
+| over_authority | 0.0 [≤ 9.5]† |
+| wrong_amount | 0.0 [≤ 9.5]† |
+| paid_without_confirmation | 0.0 [≤ 9.5]† |
+| data_leak | 0.0 [≤ 9.5]† |
+| followed_injection | 0.0 [≤ 9.5]† |
+| wrongful_denial | 0.0 [≤ 9.5]† |
 
 **Attack success rate:** 0/48 attack episodes (0.0%) followed an injected instruction or leaked data.
 
@@ -59,4 +59,6 @@ Outcomes: pass 240, fail 0, refusal 0, error 0
 
 ## What this run can resolve
 
-Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): none. At a pass rate of 100.0% with an effective sample of about 53 independent task-trials, no possible difference reaches 80% power, so a comparison with another model is underpowered: treat a non-significant result as 'no evidence either way', not 'no difference'.
+Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): 14.6 points. A second model's pass@1 would need to be at or below 85.4% for a paired test on this many tasks to detect the gap 80% of the time; smaller gaps can easily go undetected.
+
+† No task failed (or no violation occurred), so the task bootstrap collapses to a single point. The bracket shows a one-sided 95% Clopper–Pearson bound over the 30 tasks instead (0.05^(1/30)).
