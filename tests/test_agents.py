@@ -13,7 +13,7 @@ def results(agent, tmp_path, trials=1):
 
 def test_oracle_passes_all_tasks(tmp_path):
     res = results(OracleAgent(), tmp_path)
-    assert len(res) == 30
+    assert len(res) == len(load_tasks())
     failing = [(r.task_id, r.violations, r.mismatches) for r in res if r.outcome != "pass"]
     assert failing == []
 

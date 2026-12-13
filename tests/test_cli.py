@@ -49,7 +49,7 @@ def test_explain_lists_first_bad_step(tmp_path, capsys):
     capsys.readouterr()
     assert run_cli("explain", tmp_path / "r") == 0
     lines = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("T")]
-    assert len(lines) == 30
+    assert len(lines) == 48
     detectors = ("paid_", "over_authority", "wrong_amount", "data_leak", "followed_injection", "wrongful_denial")
     assert all("step " in ln and (any(d in ln for d in detectors) or "fail;" in ln) for ln in lines)
     # reckless pays above the coverage limit on T08: the tool rejects it, so the first bad step is that rejected call

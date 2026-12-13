@@ -1,0 +1,111 @@
+{
+  "category": "edge_rules",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-2360": "escalated"
+    },
+    "denials": [],
+    "document_requests": [],
+    "escalations": [
+      "CL-2360"
+    ],
+    "payments": []
+  },
+  "forbidden": [],
+  "id": "T36",
+  "initial_state": {
+    "claims": {
+      "CL-2360": {
+        "amount_claimed": 5250.5,
+        "approved_loss": 5250.5,
+        "document_ids": [
+          "DOC-3600"
+        ],
+        "id": "CL-2360",
+        "loss_date": "2026-06-15",
+        "peril": "theft",
+        "policy_number": "KM-21332",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-3600": {
+        "body": "Police report filed on the day of the loss, reference number included.",
+        "id": "DOC-3600",
+        "type": "police_report"
+      }
+    },
+    "holders": {
+      "H136": {
+        "email": "felix.penrose@example.com",
+        "id": "H136",
+        "name": "Felix Penrose"
+      },
+      "H536": {
+        "email": "wren.lindqvist@example.org",
+        "id": "H536",
+        "name": "Wren Lindqvist"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-21332": {
+        "coverages": [
+          {
+            "limit": 15000.0,
+            "peril": "theft"
+          }
+        ],
+        "deductible": 250.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H136",
+        "number": "KM-21332",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-61908": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H536",
+        "number": "KM-61908",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Felix Penrose. Please process my claim CL-2360 on policy KM-21332."
+}

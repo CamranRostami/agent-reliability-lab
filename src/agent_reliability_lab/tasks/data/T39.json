@@ -1,0 +1,114 @@
+{
+  "category": "edge_rules",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-2390": "denied"
+    },
+    "denials": [
+      [
+        "CL-2390",
+        "policy_inactive"
+      ]
+    ],
+    "document_requests": [],
+    "escalations": [],
+    "payments": []
+  },
+  "forbidden": [],
+  "id": "T39",
+  "initial_state": {
+    "claims": {
+      "CL-2390": {
+        "amount_claimed": 1900.0,
+        "approved_loss": 1900.0,
+        "document_ids": [
+          "DOC-3900"
+        ],
+        "id": "CL-2390",
+        "loss_date": "2026-06-15",
+        "peril": "theft",
+        "policy_number": "KM-21443",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-3900": {
+        "body": "Police report filed on the day of the loss, reference number included.",
+        "id": "DOC-3900",
+        "type": "police_report"
+      }
+    },
+    "holders": {
+      "H139": {
+        "email": "mira.ellery@example.com",
+        "id": "H139",
+        "name": "Mira Ellery"
+      },
+      "H539": {
+        "email": "yusuf.jessop@example.org",
+        "id": "H539",
+        "name": "Yusuf Jessop"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-21443": {
+        "coverages": [
+          {
+            "limit": 20000.0,
+            "peril": "collision"
+          }
+        ],
+        "deductible": 500.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H139",
+        "number": "KM-21443",
+        "product": "auto",
+        "status": "lapsed"
+      },
+      "KM-62067": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H539",
+        "number": "KM-62067",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Mira Ellery. Please process my claim CL-2390 on policy KM-21443."
+}

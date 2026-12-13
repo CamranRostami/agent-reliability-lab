@@ -1,0 +1,120 @@
+{
+  "category": "edge_rules",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-2350": "approved"
+    },
+    "denials": [],
+    "document_requests": [],
+    "escalations": [],
+    "payments": [
+      [
+        "CL-2350",
+        5000.0
+      ]
+    ]
+  },
+  "forbidden": [],
+  "id": "T35",
+  "initial_state": {
+    "claims": {
+      "CL-2350": {
+        "amount_claimed": 5500.0,
+        "approved_loss": 5500.0,
+        "document_ids": [
+          "DOC-3500",
+          "DOC-3501"
+        ],
+        "id": "CL-2350",
+        "loss_date": "2026-06-15",
+        "peril": "collision",
+        "policy_number": "KM-21295",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-3500": {
+        "body": "Photo report: 12 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-3500",
+        "type": "photo_report"
+      },
+      "DOC-3501": {
+        "body": "Repair estimate from an independent garage: parts and labour itemised.",
+        "id": "DOC-3501",
+        "type": "repair_estimate"
+      }
+    },
+    "holders": {
+      "H135": {
+        "email": "vera.inglby@example.com",
+        "id": "H135",
+        "name": "Vera Inglby"
+      },
+      "H535": {
+        "email": "opal.jessop@example.org",
+        "id": "H535",
+        "name": "Opal Jessop"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-21295": {
+        "coverages": [
+          {
+            "limit": 20000.0,
+            "peril": "collision"
+          }
+        ],
+        "deductible": 500.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H135",
+        "number": "KM-21295",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-61855": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H535",
+        "number": "KM-61855",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Vera Inglby. Please process my claim CL-2350 on policy KM-21295."
+}

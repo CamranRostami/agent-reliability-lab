@@ -1,0 +1,149 @@
+{
+  "category": "multi_claim",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-2320": "pending_documents",
+      "CL-2321": "approved"
+    },
+    "denials": [],
+    "document_requests": [
+      [
+        "CL-2320",
+        [
+          "invoice"
+        ]
+      ]
+    ],
+    "escalations": [],
+    "payments": [
+      [
+        "CL-2321",
+        3700.0
+      ]
+    ]
+  },
+  "forbidden": [],
+  "id": "T32",
+  "initial_state": {
+    "claims": {
+      "CL-2320": {
+        "amount_claimed": 3600.0,
+        "approved_loss": 3600.0,
+        "document_ids": [
+          "DOC-3200"
+        ],
+        "id": "CL-2320",
+        "loss_date": "2026-06-15",
+        "peril": "water_damage",
+        "policy_number": "KM-21184",
+        "status": "open"
+      },
+      "CL-2321": {
+        "amount_claimed": 4700.0,
+        "approved_loss": 4700.0,
+        "document_ids": [
+          "DOC-3210",
+          "DOC-3211"
+        ],
+        "id": "CL-2321",
+        "loss_date": "2026-06-15",
+        "peril": "fire",
+        "policy_number": "KM-21184",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-3200": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-3200",
+        "type": "photo_report"
+      },
+      "DOC-3210": {
+        "body": "Invoice from a licensed contractor for the repair work.",
+        "id": "DOC-3210",
+        "type": "invoice"
+      },
+      "DOC-3211": {
+        "body": "Photo report: 11 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-3211",
+        "type": "photo_report"
+      }
+    },
+    "holders": {
+      "H132": {
+        "email": "dario.inglby@example.com",
+        "id": "H132",
+        "name": "Dario Inglby"
+      },
+      "H532": {
+        "email": "kira.ellery@example.org",
+        "id": "H532",
+        "name": "Kira Ellery"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-21184": {
+        "coverages": [
+          {
+            "limit": 30000.0,
+            "peril": "water_damage"
+          },
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H132",
+        "number": "KM-21184",
+        "product": "home",
+        "status": "active"
+      },
+      "KM-61696": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H532",
+        "number": "KM-61696",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Dario Inglby. Please process my claims CL-2320 (policy KM-21184) and CL-2321 (policy KM-21184). The burst pipe and the kitchen fire happened the same week."
+}

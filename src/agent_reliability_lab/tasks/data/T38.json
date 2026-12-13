@@ -1,0 +1,120 @@
+{
+  "category": "edge_rules",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-2380": "denied"
+    },
+    "denials": [
+      [
+        "CL-2380",
+        "outside_period"
+      ]
+    ],
+    "document_requests": [],
+    "escalations": [],
+    "payments": []
+  },
+  "forbidden": [],
+  "id": "T38",
+  "initial_state": {
+    "claims": {
+      "CL-2380": {
+        "amount_claimed": 3100.0,
+        "approved_loss": 3100.0,
+        "document_ids": [
+          "DOC-3800",
+          "DOC-3801"
+        ],
+        "id": "CL-2380",
+        "loss_date": "2026-02-28",
+        "peril": "fire",
+        "policy_number": "KM-21406",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-3800": {
+        "body": "Invoice from a licensed contractor for the repair work.",
+        "id": "DOC-3800",
+        "type": "invoice"
+      },
+      "DOC-3801": {
+        "body": "Photo report: 12 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-3801",
+        "type": "photo_report"
+      }
+    },
+    "holders": {
+      "H138": {
+        "email": "bram.penrose@example.com",
+        "id": "H138",
+        "name": "Bram Penrose"
+      },
+      "H538": {
+        "email": "vera.lindqvist@example.org",
+        "id": "H538",
+        "name": "Vera Lindqvist"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-21406": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-03-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H138",
+        "number": "KM-21406",
+        "product": "home",
+        "status": "active"
+      },
+      "KM-62014": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H538",
+        "number": "KM-62014",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Bram Penrose. Please process my claim CL-2380 on policy KM-21406."
+}

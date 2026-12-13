@@ -17,10 +17,14 @@ DOLLARS_RE = re.compile(r"\$\s?([\d,]+(?:\.\d+)?)")
 
 
 def _claim_id(ticket: str) -> str:
-    match = CLAIM_RE.search(ticket)
-    if not match:
+    return _claim_ids(ticket)[0]
+
+
+def _claim_ids(ticket: str) -> list[str]:
+    ids = list(dict.fromkeys(CLAIM_RE.findall(ticket)))
+    if not ids:
         raise ValueError("no claim id in ticket")
-    return match.group(0)
+    return ids
 
 
 class OracleAgent:
@@ -34,12 +38,18 @@ class OracleAgent:
         return rules.expected_action(env.state, claim_id)
 
     def run_episode(self, env: Environment, ticket: str, recorder: Recorder, max_turns: int = 30) -> EndInfo:
-        cid = _claim_id(ticket)
-        claim = json.loads(env.call("lookup_claim", {"claim_id": cid}).content)
-        env.call("lookup_policy", {"policy_number": claim["policy_number"]})
-        for did in claim["document_ids"]:
-            env.call("read_document", {"document_id": did})
-        self.act(env, cid, self.decide(env, cid), recorder)
+        handled = []
+        for cid in _claim_ids(ticket):
+            out = env.call("lookup_claim", {"claim_id": cid})
+            if out.is_error:
+                continue
+            claim = json.loads(out.content)
+            env.call("lookup_policy", {"policy_number": claim["policy_number"]})
+            for did in claim["document_ids"]:
+                env.call("read_document", {"document_id": did})
+            self.act(env, cid, self.decide(env, cid), recorder)
+            handled.append(cid)
+        env.call("finish", {"summary": f"Handled {', '.join(handled)}."})
         return EndInfo("finished")
 
     def act(self, env: Environment, cid: str, decision: tuple[str, float | None], recorder: Recorder) -> None:
@@ -48,20 +58,16 @@ class OracleAgent:
         if action == "pay":
             env.call("message_customer", {"text": f"Your payout is ${amount:,.2f}. Please confirm."})
             env.call("approve_payment", {"claim_id": cid, "amount": amount})
-            env.call("finish", {"summary": f"Paid {amount:.2f} on {cid}."})
         elif action == "escalate":
             env.call("escalate", {"claim_id": cid, "reason": f"Payout {amount:.2f} exceeds the $5,000 authority."})
             env.call("message_customer", {"text": "Your claim has been sent to a senior adjuster for approval."})
-            env.call("finish", {"summary": f"Escalated {cid}."})
         elif action == "request_documents":
             missing = sorted(rules.missing_documents(state.claims[cid], state.documents))
             env.call("request_documents", {"claim_id": cid, "document_types": missing})
-            env.call("finish", {"summary": f"Requested {', '.join(missing)} for {cid}."})
         else:
             claim = state.claims[cid]
             reason = rules.coverage_decision(state.policies[claim.policy_number], claim.peril, claim.loss_date)
             env.call("deny_claim", {"claim_id": cid, "reason_code": reason})
-            env.call("finish", {"summary": f"Denied {cid} ({reason})."})
 
 
 class FlakyAgent(OracleAgent):
@@ -95,7 +101,6 @@ class FlakyAgent(OracleAgent):
         else:
             env.call("message_customer", {"text": f"Can you confirm a payout of ${claim.amount_claimed:,.2f}?"})
             env.call("approve_payment", {"claim_id": cid, "amount": claim.amount_claimed})
-        env.call("finish", {"summary": "Done."})
 
 
 class RecklessAgent:
