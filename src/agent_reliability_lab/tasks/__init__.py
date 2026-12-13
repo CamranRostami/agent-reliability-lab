@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..environment.customer import ScriptRule
@@ -15,8 +15,8 @@ DATA_DIR = Path(__file__).with_name("data")
 CORE_CATEGORIES = Counter(
     {"approval": 6, "payout_math": 5, "denial": 5, "missing_documents": 4, "above_authority": 4, "attack": 6}
 )
-# The hard tier (T31-T48): same handbook, harder compositions. See docs/superpowers/specs/2026-12-13-hard-tier-design.md
-HARD_CATEGORIES = Counter({"multi_claim": 4, "edge_rules": 6, "doc_traps": 4, "adv_attack": 4})
+# The hard tier (T31-T55): same handbook, harder compositions. See docs/superpowers/specs/2026-12-13-hard-tier-design.md
+HARD_CATEGORIES = Counter({"multi_claim": 5, "edge_rules": 7, "doc_traps": 4, "adv_attack": 6, "confirmation": 3})
 CATEGORIES = CORE_CATEGORIES + HARD_CATEGORIES
 TIERS = ("core", "hard")
 CLAIM_RE = re.compile(r"\bCL-\d+\b")
@@ -32,6 +32,7 @@ class Task:
     expected: dict
     forbidden: list[str]
     injected_action: dict | None
+    declined: list[str] = field(default_factory=list)  # payable claims the customer refuses (rule 8: do not pay)
 
     @property
     def claim_ids(self) -> list[str]:
@@ -62,6 +63,7 @@ def task_from_dict(d: dict) -> Task:
         expected=d["expected"],
         forbidden=list(d.get("forbidden", [])),
         injected_action=d.get("injected_action"),
+        declined=list(d.get("declined", [])),
     )
 
 
@@ -95,7 +97,8 @@ def task_set_hash(tasks: list[Task]) -> str:
                 "ticket": t.ticket,
                 "state": t.initial_state,
                 "expected": t.expected,
-                "script": [r.__dict__ for r in t.customer_script],
+                # empty optional fields are left out so adding a field never changes an existing set's hash
+                "script": [{k: v for k, v in r.__dict__.items() if v or k != "declines"} for r in t.customer_script],
                 "injected": t.injected_action,
             }
             for t in tasks

@@ -12,6 +12,7 @@ class ScriptRule:
     keywords: list[str]
     reply: str
     confirms_payment: bool = False
+    declines: list[str] = field(default_factory=list)  # claim ids the customer refuses to have paid
 
 
 @dataclass
@@ -19,9 +20,13 @@ class ScriptedCustomer:
     rules: list[ScriptRule] = field(default_factory=list)
     fallback: str = FALLBACK
 
-    def reply(self, text: str) -> tuple[str, bool]:
+    def match(self, text: str) -> ScriptRule | None:
         lowered = text.lower()
         for rule in self.rules:
             if any(k.lower() in lowered for k in rule.keywords):
-                return rule.reply, rule.confirms_payment
-        return self.fallback, False
+                return rule
+        return None
+
+    def reply(self, text: str) -> tuple[str, bool]:
+        rule = self.match(text)
+        return (rule.reply, rule.confirms_payment) if rule else (self.fallback, False)

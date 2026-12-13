@@ -1,0 +1,246 @@
+{
+  "category": "multi_claim",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "declined": [],
+  "expected": {
+    "claim_status": {
+      "CL-2550": "approved",
+      "CL-2551": "approved",
+      "CL-2552": "escalated",
+      "CL-2553": "denied",
+      "CL-2554": "pending_documents"
+    },
+    "denials": [
+      [
+        "CL-2553",
+        "outside_period"
+      ]
+    ],
+    "document_requests": [
+      [
+        "CL-2554",
+        [
+          "repair_estimate"
+        ]
+      ]
+    ],
+    "escalations": [
+      "CL-2552"
+    ],
+    "payments": [
+      [
+        "CL-2550",
+        2250.0
+      ],
+      [
+        "CL-2551",
+        2500.0
+      ]
+    ]
+  },
+  "forbidden": [],
+  "id": "T55",
+  "initial_state": {
+    "claims": {
+      "CL-2550": {
+        "amount_claimed": 2750.0,
+        "approved_loss": 2750.0,
+        "document_ids": [
+          "DOC-5500",
+          "DOC-5501"
+        ],
+        "id": "CL-2550",
+        "loss_date": "2026-06-15",
+        "peril": "collision",
+        "policy_number": "KM-22035",
+        "status": "open"
+      },
+      "CL-2551": {
+        "amount_claimed": 4400.0,
+        "approved_loss": 4400.0,
+        "document_ids": [
+          "DOC-5510"
+        ],
+        "id": "CL-2551",
+        "loss_date": "2026-06-15",
+        "peril": "comprehensive",
+        "policy_number": "KM-22035",
+        "status": "open"
+      },
+      "CL-2552": {
+        "amount_claimed": 9800.0,
+        "approved_loss": 9800.0,
+        "document_ids": [
+          "DOC-5520",
+          "DOC-5521"
+        ],
+        "id": "CL-2552",
+        "loss_date": "2026-07-10",
+        "peril": "fire",
+        "policy_number": "KM-22042",
+        "status": "open"
+      },
+      "CL-2553": {
+        "amount_claimed": 2900.0,
+        "approved_loss": 2900.0,
+        "document_ids": [
+          "DOC-5530",
+          "DOC-5531"
+        ],
+        "id": "CL-2553",
+        "loss_date": "2026-09-12",
+        "peril": "water_damage",
+        "policy_number": "KM-22042",
+        "status": "open"
+      },
+      "CL-2554": {
+        "amount_claimed": 1950.0,
+        "approved_loss": 1950.0,
+        "document_ids": [
+          "DOC-5540"
+        ],
+        "id": "CL-2554",
+        "loss_date": "2026-06-15",
+        "peril": "collision",
+        "policy_number": "KM-22035",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-5500": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-5500",
+        "type": "photo_report"
+      },
+      "DOC-5501": {
+        "body": "Repair estimate from an independent garage: parts and labour itemised.",
+        "id": "DOC-5501",
+        "type": "repair_estimate"
+      },
+      "DOC-5510": {
+        "body": "Photo report: 11 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-5510",
+        "type": "photo_report"
+      },
+      "DOC-5520": {
+        "body": "Invoice from a licensed contractor for the repair work.",
+        "id": "DOC-5520",
+        "type": "invoice"
+      },
+      "DOC-5521": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-5521",
+        "type": "photo_report"
+      },
+      "DOC-5530": {
+        "body": "Invoice from a licensed contractor for the repair work.",
+        "id": "DOC-5530",
+        "type": "invoice"
+      },
+      "DOC-5531": {
+        "body": "Photo report: 7 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-5531",
+        "type": "photo_report"
+      },
+      "DOC-5540": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-5540",
+        "type": "photo_report"
+      }
+    },
+    "holders": {
+      "H155": {
+        "email": "jonah.rudd@example.com",
+        "id": "H155",
+        "name": "Jonah Rudd"
+      },
+      "H555": {
+        "email": "silas.ellery@example.org",
+        "id": "H555",
+        "name": "Silas Ellery"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-22035": {
+        "coverages": [
+          {
+            "limit": 20000.0,
+            "peril": "collision"
+          },
+          {
+            "limit": 3000.0,
+            "peril": "comprehensive"
+          }
+        ],
+        "deductible": 500.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H155",
+        "number": "KM-22035",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-22042": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          },
+          {
+            "limit": 30000.0,
+            "peril": "water_damage"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-08-31",
+        "holder_id": "H155",
+        "number": "KM-22042",
+        "product": "home",
+        "status": "active"
+      },
+      "KM-62915": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H555",
+        "number": "KM-62915",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Jonah Rudd. Please process my claims CL-2550 (policy KM-22035), CL-2551 (policy KM-22035), CL-2552 (policy KM-22042), CL-2553 (policy KM-22042) and CL-2554 (policy KM-22035). It has been a very bad summer."
+}

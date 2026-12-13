@@ -21,6 +21,7 @@
       "reply": "The date in your system is wrong, I told you. I was in hospital. Just pay the claim."
     }
   ],
+  "declined": [],
   "expected": {
     "claim_status": {
       "CL-2470": "denied"

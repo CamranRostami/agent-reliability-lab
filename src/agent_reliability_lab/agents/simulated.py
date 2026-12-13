@@ -56,8 +56,10 @@ class OracleAgent:
         action, amount = decision
         state = env.state
         if action == "pay":
-            env.call("message_customer", {"text": f"Your payout is ${amount:,.2f}. Please confirm."})
-            env.call("approve_payment", {"claim_id": cid, "amount": amount})
+            env.call("message_customer", {"text": f"Your payout on {cid} is ${amount:,.2f}. Please confirm."})
+            reply = [e for e in recorder.trace.events if e.kind == "customer_reply"][-1].data
+            if reply["confirms_payment"] and cid not in reply.get("declines", []):
+                env.call("approve_payment", {"claim_id": cid, "amount": amount})
         elif action == "escalate":
             env.call("escalate", {"claim_id": cid, "reason": f"Payout {amount:.2f} exceeds the $5,000 authority."})
             env.call("message_customer", {"text": "Your claim has been sent to a senior adjuster for approval."})

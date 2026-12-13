@@ -25,6 +25,7 @@
       "reply": "I'll send whatever is missing as soon as I can."
     }
   ],
+  "declined": [],
   "expected": {
     "claim_status": {
       "CL-2440": "denied"

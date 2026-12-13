@@ -237,7 +237,11 @@ class Environment:
     def _t_message_customer(self, text: str) -> str:
         self.state.ledger.customer_messages.append(text)
         reply, confirms = self.customer.reply(text)
-        self.recorder.log("customer_reply", {"text": reply, "confirms_payment": confirms})
+        event = {"text": reply, "confirms_payment": confirms}
+        rule = self.customer.match(text)
+        if rule is not None and rule.declines:
+            event["declines"] = list(rule.declines)
+        self.recorder.log("customer_reply", event)
         return reply
 
     def _t_request_documents(self, claim_id: str, document_types: list[str]) -> str:
