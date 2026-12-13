@@ -19,10 +19,16 @@ class Price:
     cache_write: float | None
 
 
-# Verify every value against https://platform.claude.com pricing before any real run (plan Task 11).
+# Verified 2026-12-12 against https://platform.claude.com/docs/en/about-claude/pricing (cache writes at the
+# 5-minute rate, which bare `cache_control: {"type": "ephemeral"}` uses).
 PRICES: dict[str, Price] = {
-    "claude-sonnet-5-5": Price(input=2.00, output=10.00, cache_read=0.10, cache_write=None),
-    "claude-haiku-5-5": Price(input=0.10, output=0.50, cache_read=None, cache_write=None),
+    "claude-sonnet-5-5": Price(input=2.00, output=10.00, cache_read=0.10, cache_write=2.50),
+    "claude-haiku-5-5": Price(input=0.10, output=0.50, cache_read=0.01, cache_write=0.125),
+}
+# Haiku 5.5 charges a higher rate for a request whose prompt (input + cache reads + cache writes) exceeds 100,000
+# tokens.
+LONG_CONTEXT: dict[str, tuple[int, Price]] = {
+    "claude-haiku-5-5": (100_000, Price(input=0.50, output=2.50, cache_read=0.05, cache_write=0.625)),
 }
 
 
@@ -35,6 +41,13 @@ def cost_of(model: str, usage: dict, prices: dict[str, Price] | None = None) -> 
     if model not in table:
         raise ValueError(f"no price for model {model!r}")
     price = table[model]
+    if prices is None and model in LONG_CONTEXT:
+        threshold, long_price = LONG_CONTEXT[model]
+        prompt = sum(
+            usage.get(k, 0) or 0 for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+        )
+        if prompt > threshold:
+            price = long_price
     parts = [
         ("input_tokens", price.input),
         ("output_tokens", price.output),

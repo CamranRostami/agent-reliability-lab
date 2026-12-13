@@ -17,7 +17,8 @@ catches up, the practical move is to hold agents to the same evidentiary standar
 
 For insurers, the NAIC Model Bulletin on the Use of Artificial Intelligence Systems by Insurers (adopted
 December 2023) expects a written AI program with governance, risk management and controls, and testing for
-accuracy and unfair outcomes. [VERIFY: current number of adopting states before publishing.]
+accuracy and unfair outcomes. The NAIC's own adoption tracker listed about two dozen states plus the District of
+Columbia as adopters by May 2026.
 
 ## Mapping
 

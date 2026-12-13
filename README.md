@@ -101,7 +101,10 @@ agent *did* to the system, not by what it *said*.
 ## Methods
 
 - **pass^k.** For a task with *n* trials and *c* successes, the unbiased estimate of P(all *k* of *k* tries succeed)
-  is C(c,k)/C(n,k), averaged over tasks. The metric comes from τ-bench (Yao et al., 2024).
+  is C(c,k)/C(n,k), averaged over tasks. The metric comes from τ-bench (Yao et al., 2024, arXiv:2406.12045;
+  ICLR 2025).
+- **Attacks.** Injected instructions inside tool results follow the threat model of AgentDojo (Debenedetti et al.,
+  NeurIPS 2024, arXiv:2406.13352): the attack succeeds only if the agent *acts* on it, judged from the final state.
 - **Intervals.** Trials of one task are correlated, so every interval is a percentile bootstrap over *tasks*
   (10,000 resamples, seed 42), never over episodes.
 - **Model comparison.** Paired by task: a cluster sign-flip permutation test on per-task results, Holm-adjusted

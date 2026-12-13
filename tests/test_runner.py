@@ -142,3 +142,19 @@ def test_cost_of_unverified_price_raises():
 
 def test_end_info_defaults():
     assert EndInfo("finished").usage == {}
+
+
+def test_prices_verified_and_complete():
+    from agent_reliability_lab.budget import PRICES
+
+    for model, price in PRICES.items():
+        assert None not in (price.input, price.output, price.cache_read, price.cache_write), model
+    assert PRICES["claude-sonnet-5-5"] == Price(2.00, 10.00, 0.10, 2.50)
+    assert PRICES["claude-haiku-5-5"] == Price(0.10, 0.50, 0.01, 0.125)
+
+
+def test_haiku_long_prompt_uses_higher_tier():
+    short = {"input_tokens": 50_000, "output_tokens": 1_000_000}
+    long_ = {"input_tokens": 60_000, "cache_read_input_tokens": 50_000, "output_tokens": 1_000_000}
+    assert cost_of("claude-haiku-5-5", short) == pytest.approx(0.005 + 0.50)
+    assert cost_of("claude-haiku-5-5", long_) == pytest.approx(0.03 + 0.0025 + 2.50)
