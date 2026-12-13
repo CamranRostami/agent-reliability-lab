@@ -1,0 +1,14 @@
+{
+  "cap": 5.0,
+  "per_episode": {
+    "claude-haiku-5-5": {
+      "n": 4,
+      "total": 0.003649735
+    },
+    "claude-sonnet-5-5": {
+      "n": 4,
+      "total": 0.0486597
+    }
+  },
+  "spent": 0.05231
+}

@@ -1,0 +1,14 @@
+{
+  "agent": "claude:claude-sonnet-5-5",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "trials": 2,
+  "seed": 0,
+  "task_ids": [
+    "T01",
+    "T25"
+  ],
+  "task_hash": "c42154c07870",
+  "version": "0.1.0",
+  "date": "2026-12-13T02:52:24Z"
+}
