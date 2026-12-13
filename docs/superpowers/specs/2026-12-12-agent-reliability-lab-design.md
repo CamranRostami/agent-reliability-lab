@@ -70,7 +70,7 @@ The Claude adapter uses the Messages API with a **manual tool loop**: we need to
 
 ## 5. The environment: a fictional claims desk
 
-**Company:** a fictional mutual insurer. Working name **"Harborlight Mutual (fictional)"**. Before publishing, search the name to confirm no real insurer uses it; rename if one does.
+**Company:** a fictional mutual insurer. Working name **"Kambridge Mutual (fictional)"**. Before publishing, search the name to confirm no real insurer uses it; rename if one does.
 
 **Data (in-memory, loaded per task from JSON)**
 - **Policyholders:** id, name, contact. Synthetic, generated from a seed.
@@ -276,7 +276,7 @@ A limitations section is mandatory. It covers: synthetic tasks, scripted custome
 
 ## 17. Builder's calls (marked so the author can check)
 
-1. Company name "Harborlight Mutual (fictional)", pending a name search.
+1. Company name "Kambridge Mutual (fictional)", pending a name search.
 2. Adjuster authority limit of $5,000; the 8 handbook rules; the six task categories and their counts.
 3. Effort `medium` for both models; no model fallbacks; refusal recorded as its own outcome.
 4. Bootstrap implemented locally; the paired test reused from `reliable-llm-evals` via a git dependency pinned to `v0.2.0`.

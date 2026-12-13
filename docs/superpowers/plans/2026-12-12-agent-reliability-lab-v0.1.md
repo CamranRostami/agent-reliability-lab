@@ -25,7 +25,7 @@
 **Privacy and scope**
 - Commits use the identity `Kamran Rostami <99750359+CamranRostami@users.noreply.github.com>`, already in the local git config.
 - No personal email and nothing from any employer, in any file.
-- No banking, lending, credit-decision or fraud content. Never write a list of sensitive topics into any tracked file; such lists live only in `~/.config/arl/private-patterns.txt`. Everything is fictional; the company is "Harborlight Mutual (fictional)", pending a name search (Task 11).
+- No banking, lending, credit-decision or fraud content. Never write a list of sensitive topics into any tracked file; such lists live only in `~/.config/arl/private-patterns.txt`. Everything is fictional; the company is "Kambridge Mutual (fictional)", pending a name search (Task 11).
 
 **Spec values (verbatim)**
 - Authority limit `$5,000`; payout `min(approved loss, coverage limit) − deductible`, floored at 0; turn cap `30` model turns.
@@ -402,7 +402,7 @@ Request settings, fixed by the spec:
 **Files:**
 - Modify: `README.md`, `GOVERNANCE.md`, `budget.py` (price table)
 
-- [ ] **Step 1: Search the web** for "Harborlight Mutual" insurance. If a real company uses the name, choose another fictional name, regenerate the tasks (`make_tasks.py` holds the name in one constant), and re-run the tests.
+- [ ] **Step 1: Search the web** for "Kambridge Mutual" insurance. If a real company uses the name, choose another fictional name, regenerate the tasks (`make_tasks.py` holds the name in one constant), and re-run the tests.
 - [ ] **Step 2: Verify the prices.** Fetch the live Anthropic pricing page and fill the `<VERIFY>` cache rates in `PRICES`. Add a test asserting no `None` values remain.
 - [ ] **Step 3: Resolve the `[VERIFY]` citations** for the NAIC bulletin, τ-bench and AgentDojo, or reword the claims to what can be verified.
 - [ ] **Step 4: Run** the full suite and the privacy scan. Expected: pass.
