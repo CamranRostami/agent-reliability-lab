@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 from typing import Literal
 
+from ..environment.customer import ScriptedCustomer
 from ..environment.state import State
+from ..environment.tools import Environment
 from ..tasks import Task
-from ..trace import Trace
+from ..trace import Recorder, Trace
 from .detectors import DETECTORS, TOLERANCE, iter_calls
 
 Outcome = Literal["pass", "fail", "refusal", "error"]
@@ -119,3 +121,12 @@ def grade(trace: Trace, task: Task, final: State) -> EpisodeResult:
         float(end.get("cost", 0.0)),
         float(end.get("latency_s", 0.0)),
     )
+
+
+def final_state_from_trace(trace: Trace, task: Task) -> State:
+    """Rebuild the final state by replaying the trace's tool calls against a fresh environment (deterministic)."""
+    state = State.from_dict(task.initial_state)
+    env = Environment(state, ScriptedCustomer(task.customer_script), Recorder(Trace(task.id, "replay", None, 0)))
+    for event in trace.of_kind("tool_call"):
+        env.call(event.data["name"], event.data.get("args"))
+    return state
