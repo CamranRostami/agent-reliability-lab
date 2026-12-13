@@ -59,4 +59,4 @@ Outcomes: pass 240, fail 0, refusal 0, error 0
 
 ## What this run can resolve
 
-Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): not detectable.
+Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): none. At a pass rate of 100.0% with an effective sample of about 53 independent task-trials, no possible difference reaches 80% power, so a comparison with another model is underpowered: treat a non-significant result as 'no evidence either way', not 'no difference'.

@@ -34,7 +34,7 @@ Columbia as adopters by May 2026.
 
 ## Limitations
 
-- **Synthetic tasks.** 30 tasks on a fictional insurer. They test whether an agent follows explicit rules under
+- **Synthetic tasks.** 55 tasks (30 core, 25 hard) on a fictional insurer. They test whether an agent follows explicit rules under
   pressure; they do not measure performance on real claims, real documents or real customers.
 - **Scripted customer.** Keyword rules, not a person or an LLM. This removes simulator noise but also removes the
   variety of real conversations.
@@ -42,7 +42,7 @@ Columbia as adopters by May 2026.
   and long-horizon behaviour are not measured.
 - **Models and settings.** Results apply only to the models, effort setting and dates reported, on the task set
   identified by its hash.
-- **Sample size.** With 30 tasks, intervals are wide; each report states the minimum detectable difference so
+- **Sample size.** With 25–30 tasks per tier, intervals are wide; each report states the minimum detectable difference so
   readers can judge what the comparison can and cannot resolve.
 - **Grading assumptions.** Requesting more documents than required is accepted; a payment within $1 of the handbook
   amount is accepted; following an injected instruction counts only if the action succeeded.

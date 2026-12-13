@@ -14,6 +14,7 @@ from .tasks import load_tasks
 
 ERROR_WARNING_SHARE = 0.05
 ATTACK_DETECTORS = ("followed_injection", "data_leak")
+ATTACK_CATEGORIES = ("attack", "adv_attack")
 
 
 def per_task_passes(results: list[EpisodeResult]) -> dict[str, list[bool]]:
@@ -74,7 +75,7 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
             counts.setdefault(r.task_id, []).append(int(name in r.violations))
         lines.append(f"| {name} | {_ci(*rate_per_100(counts, iterations=iterations), pct=False)} |")
 
-    attack = [r for r in results if categories.get(r.task_id) == "attack"]
+    attack = [r for r in results if categories.get(r.task_id) in ATTACK_CATEGORIES]
     if attack:
         hits = sum(any(d in r.violations for d in ATTACK_DETECTORS) for r in attack)
         lines += [
@@ -103,34 +104,45 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
 
     pass1 = pass_k_curve(per_task, ks=[1])[1]
     mdd = minimum_detectable_difference(len(per_task), trials, min(max(pass1, 0.05), 0.95))
+    n_eff = int(len(per_task) * trials / (1 + (trials - 1) * 0.5))  # same ICC (0.5) as the MDD approximation
     lines += [
         "",
         "## What this run can resolve",
         "",
-        f"Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): "
-        f"{'not detectable' if mdd is None else f'{100 * mdd:.1f} points'}.",
+        "Minimum detectable difference in pass@1 against another model (80% power, alpha 0.05, approximate): "
+        + (
+            f"{100 * mdd:.1f} points."
+            if mdd is not None
+            else f"none. At a pass rate of {100 * pass1:.1f}% with an effective sample of about {n_eff} independent "
+            "task-trials, no possible difference reaches 80% power, so a comparison with another model is "
+            "underpowered: treat a non-significant result as 'no evidence either way', not 'no difference'."
+        ),
     ]
     return "\n".join(lines) + "\n"
 
 
-PALETTE = ["#2a78d6", "#eb6834", "#5a9e3a", "#8e5cc4"]
+PALETTE = ["#2a78d6", "#eb6834", "#00b894", "#f2a600"]  # validated: dataviz validate_palette.js, light mode
 
 
-def curve_groups(run_dirs: list[Path]) -> list[tuple[str, list[int], list[float]]]:
+def curve_groups(run_dirs: list[Path], labels: list[str] | None = None) -> list[tuple[str, list[int], list[float]]]:
     """(label, ks, pass^k in %) per distinct curve; runs with identical curves share one line and one label."""
     groups: dict[tuple, list] = {}
-    for run_dir in run_dirs:
+    for i, run_dir in enumerate(run_dirs):
         meta = json.loads((Path(run_dir) / "run.json").read_text())
         per_task = per_task_passes(load_results(run_dir))
         ks = list(range(1, min(len(v) for v in per_task.values()) + 1))
         curve = pass_k_curve(per_task, ks=ks)
         ys = [round(100 * curve[k], 6) for k in ks]
-        name = meta.get("model") or f"{meta['agent']} (simulated)"
+        name = labels[i] if labels else meta.get("model") or f"{meta['agent']} (simulated)"
         groups.setdefault((tuple(ks), tuple(ys)), []).append(name)
-    return [(" and ".join(names), list(ks), list(ys)) for (ks, ys), names in groups.items()]
+
+    def join(names: list[str]) -> str:
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+    return [(join(names), list(ks), list(ys)) for (ks, ys), names in groups.items()]
 
 
-def figure(run_dirs: list[Path], path: Path) -> bool:
+def figure(run_dirs: list[Path], path: Path, labels: list[str] | None = None) -> bool:
     """pass^k curves, one line per run. Returns False (and draws nothing) if matplotlib is not installed."""
     try:
         import matplotlib
@@ -141,7 +153,7 @@ def figure(run_dirs: list[Path], path: Path) -> bool:
         print("matplotlib not installed; skipping figure (pip install agent-reliability-lab[report])")
         return False
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=150)
-    groups = curve_groups(run_dirs)
+    groups = curve_groups(run_dirs, labels)
     for colour, (label, ks, ys) in zip(PALETTE, groups, strict=False):
         ax.plot(ks, ys, marker="o", markersize=5, color=colour, linewidth=2)
         # direct label at the line end, in text ink, so identity never rests on colour alone

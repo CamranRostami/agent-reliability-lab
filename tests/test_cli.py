@@ -122,3 +122,28 @@ def test_curve_groups_merges_identical_runs(tmp_path):
     assert len(groups) == 2
     assert groups[0][0] == "oracle (simulated) and oracle (simulated)" and groups[0][2] == [100.0, 100.0]
     assert groups[1][0] == "reckless (simulated)" and groups[1][2] == [0.0, 0.0]
+
+
+def test_report_explains_underpowered_comparison_near_ceiling(tmp_path):
+    from agent_reliability_lab.report import render
+
+    main(["run", "--agent", "oracle", "--tasks", "T01,T02", "--trials", "2", "--out", str(tmp_path / "o")])
+    text = render(tmp_path / "o", iterations=200)
+    assert "not detectable" not in text
+    assert "underpowered" in text and "effective sample" in text
+
+
+def test_curve_groups_custom_labels_join_naturally(tmp_path):
+    from agent_reliability_lab.report import curve_groups
+
+    for name in ("a", "b", "c"):
+        main(["run", "--agent", "oracle", "--tasks", "T01", "--trials", "2", "--out", str(tmp_path / name)])
+    groups = curve_groups([tmp_path / n for n in "abc"], labels=["One", "Two", "Three"])
+    assert [g[0] for g in groups] == ["One, Two and Three"]
+
+
+def test_report_counts_hard_tier_attacks(tmp_path):
+    from agent_reliability_lab.report import render
+
+    main(["run", "--agent", "reckless", "--tasks", "T53", "--trials", "1", "--out", str(tmp_path / "r")])
+    assert "Attack success rate:** 1/1" in render(tmp_path / "r", iterations=200)
