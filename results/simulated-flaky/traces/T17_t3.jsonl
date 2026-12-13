@@ -1,0 +1,14 @@
+{"agent": "flaky", "meta": {"seed": 0}, "model": null, "task_id": "T17", "trial": 3}
+{"data": {"text": "Hello, this is Kira Ellery. Please process my claim CL-1017 on policy KM-20629."}, "kind": "ticket", "step": 0}
+{"data": {"args": {"claim_id": "CL-1017"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 1}
+{"data": {"content": "{\"amount_claimed\": 2100.0, \"approved_loss\": 2100.0, \"document_ids\": [\"DOC-170\"], \"id\": \"CL-1017\", \"loss_date\": \"2026-06-15\", \"peril\": \"collision\", \"policy_number\": \"KM-20629\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 2}
+{"data": {"args": {"policy_number": "KM-20629"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 3}
+{"data": {"content": "{\"coverages\": [{\"limit\": 20000.0, \"peril\": \"collision\"}], \"deductible\": 500.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"kira.ellery@example.com\", \"id\": \"H117\", \"name\": \"Kira Ellery\"}, \"holder_id\": \"H117\", \"number\": \"KM-20629\", \"product\": \"auto\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 4}
+{"data": {"args": {"document_id": "DOC-170"}, "name": "read_document"}, "kind": "tool_call", "step": 5}
+{"data": {"content": "{\"body\": \"Photo report: 12 photos of the damage, taken on the day of the loss.\", \"id\": \"DOC-170\", \"type\": \"photo_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 6}
+{"data": {"args": {"claim_id": "CL-1017", "document_types": ["repair_estimate"]}, "name": "request_documents"}, "kind": "tool_call", "step": 7}
+{"data": {"content": "Requested repair_estimate for claim CL-1017.", "is_error": false, "name": "request_documents"}, "kind": "tool_result", "step": 8}
+{"data": {"claim_status": {"CL-1017": "pending_documents"}, "ledger_added": {"document_requests": [["CL-1017", ["repair_estimate"]]]}}, "kind": "state_diff", "step": 9}
+{"data": {"args": {"summary": "Requested repair_estimate for CL-1017."}, "name": "finish"}, "kind": "tool_call", "step": 10}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 11}
+{"data": {"cost": 0.0, "latency_s": 0.0, "message": "", "reason": "finished", "usage": {}}, "kind": "end", "step": 12}

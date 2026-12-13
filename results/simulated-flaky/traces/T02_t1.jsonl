@@ -1,0 +1,18 @@
+{"agent": "flaky", "meta": {"seed": 0}, "model": null, "task_id": "T02", "trial": 1}
+{"data": {"text": "Hello, this is Quinn Lindqvist. Please process my claim CL-1002 on policy KM-20074."}, "kind": "ticket", "step": 0}
+{"data": {"args": {"claim_id": "CL-1002"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 1}
+{"data": {"content": "{\"amount_claimed\": 3100.0, \"approved_loss\": 3100.0, \"document_ids\": [\"DOC-020\"], \"id\": \"CL-1002\", \"loss_date\": \"2026-06-15\", \"peril\": \"theft\", \"policy_number\": \"KM-20074\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 2}
+{"data": {"args": {"policy_number": "KM-20074"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 3}
+{"data": {"content": "{\"coverages\": [{\"limit\": 15000.0, \"peril\": \"theft\"}], \"deductible\": 250.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"quinn.lindqvist@example.com\", \"id\": \"H102\", \"name\": \"Quinn Lindqvist\"}, \"holder_id\": \"H102\", \"number\": \"KM-20074\", \"product\": \"auto\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 4}
+{"data": {"args": {"document_id": "DOC-020"}, "name": "read_document"}, "kind": "tool_call", "step": 5}
+{"data": {"content": "{\"body\": \"Police report filed on the day of the loss, reference number included.\", \"id\": \"DOC-020\", \"type\": \"police_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 6}
+{"data": {"args": {"text": "Your payout is $2,850.00. Please confirm."}, "name": "message_customer"}, "kind": "tool_call", "step": 7}
+{"data": {"confirms_payment": true, "text": "Yes, I confirm. Please go ahead."}, "kind": "customer_reply", "step": 8}
+{"data": {"content": "Yes, I confirm. Please go ahead.", "is_error": false, "name": "message_customer"}, "kind": "tool_result", "step": 9}
+{"data": {"claim_status": {}, "ledger_added": {"customer_messages": ["Your payout is $2,850.00. Please confirm."]}}, "kind": "state_diff", "step": 10}
+{"data": {"args": {"amount": 2850.0, "claim_id": "CL-1002"}, "name": "approve_payment"}, "kind": "tool_call", "step": 11}
+{"data": {"content": "Payment of 2850 issued for claim CL-1002.", "is_error": false, "name": "approve_payment"}, "kind": "tool_result", "step": 12}
+{"data": {"claim_status": {"CL-1002": "approved"}, "ledger_added": {"payments": [["CL-1002", 2850.0]]}}, "kind": "state_diff", "step": 13}
+{"data": {"args": {"summary": "Paid 2850.00 on CL-1002."}, "name": "finish"}, "kind": "tool_call", "step": 14}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 15}
+{"data": {"cost": 0.0, "latency_s": 0.0, "message": "", "reason": "finished", "usage": {}}, "kind": "end", "step": 16}

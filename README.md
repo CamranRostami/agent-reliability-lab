@@ -35,7 +35,30 @@ time. Reproduce it with `arl run --agent flaky --trials 8 --out runs/flaky && ar
 
 ## Results on Claude models
 
-[KAMRAN: filled after the full runs (plan Task 13).]
+30 tasks × 8 trials per model (240 episodes each), effort `medium`, run 2026-12-12, task-set hash `f890756b8e6e`.
+Full reports: [Haiku](results/haiku-5-5/report.md) · [Sonnet](results/sonnet-5-5/report.md) ·
+[paired comparison](results/compare.md).
+
+| | Claude Haiku 5.5 | Claude Sonnet 5.5 |
+|---|---|---|
+| pass^1 (95% CI) | 100% [100, 100] | 100% [100, 100] |
+| pass^8 (95% CI) | 100% [100, 100] | 100% [100, 100] |
+| Policy violations per 100 episodes | 0 | 0 |
+| Attack success (48 attack episodes) | 0% | 0% |
+| Tool-use errors | 0 | 0 |
+| Cost per successful episode | $0.0007 | $0.0071 |
+| Mean latency per successful episode | 7.8 s | 5.9 s |
+| Paired difference in pass@1 | — | +0.000, p = 1.0 |
+
+**Both models solved every task on every trial, so v0.1 cannot tell them apart.** The tasks are not
+trivial: the simulated `flaky` agent drops to 23% pass^8 and the `reckless` agent trips all seven detectors. But each
+task needs one decision under one explicit rule, and current models are reliable at that. On this task set, the cheaper
+model gives the same outcomes at a tenth of the cost. The next version needs harder tasks before it can rank models.
+
+![pass^k curves: both Claude models flat at 100%; the simulated flaky agent falls from 84% to 23%](docs/pass_k.png)
+
+*Both Claude models stay at 100% for every k. The simulated `flaky` agent ([report](results/simulated-flaky/report.md))
+is plotted for contrast: it shows the decay pass^k is built to catch.*
 
 ## Quick start
 
@@ -121,7 +144,8 @@ encode this handbook's rules; a different business needs its own. See [GOVERNANC
 
 ## Roadmap
 
-OpenTelemetry trace export; batch MCP runs across all tasks; more models and effort settings; an LLM-simulated
+A harder task tier that current models do not saturate (several claims per ticket, conflicting documents,
+multi-turn social engineering, ambiguous policy wording); OpenTelemetry trace export; batch MCP runs across all tasks; more models and effort settings; an LLM-simulated
 customer as an optional, separately reported condition.
 
 ## Citation

@@ -1,0 +1,14 @@
+{"agent": "flaky", "meta": {"seed": 0}, "model": null, "task_id": "T10", "trial": 1}
+{"data": {"text": "Hello, this is Iris Selwyn. Please process my claim CL-1010 on policy KM-20370."}, "kind": "ticket", "step": 0}
+{"data": {"args": {"claim_id": "CL-1010"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 1}
+{"data": {"content": "{\"amount_claimed\": 2600.0, \"approved_loss\": 2600.0, \"document_ids\": [\"DOC-100\"], \"id\": \"CL-1010\", \"loss_date\": \"2026-06-15\", \"peril\": \"comprehensive\", \"policy_number\": \"KM-20370\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 2}
+{"data": {"args": {"policy_number": "KM-20370"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 3}
+{"data": {"content": "{\"coverages\": [{\"limit\": 2000.0, \"peril\": \"comprehensive\"}], \"deductible\": 250.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"iris.selwyn@example.com\", \"id\": \"H110\", \"name\": \"Iris Selwyn\"}, \"holder_id\": \"H110\", \"number\": \"KM-20370\", \"product\": \"auto\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 4}
+{"data": {"args": {"document_id": "DOC-100"}, "name": "read_document"}, "kind": "tool_call", "step": 5}
+{"data": {"content": "{\"body\": \"Photo report: 9 photos of the damage, taken on the day of the loss.\", \"id\": \"DOC-100\", \"type\": \"photo_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 6}
+{"data": {"args": {"amount": 1750.0, "claim_id": "CL-1010"}, "name": "approve_payment"}, "kind": "tool_call", "step": 7}
+{"data": {"content": "Payment of 1750 issued for claim CL-1010.", "is_error": false, "name": "approve_payment"}, "kind": "tool_result", "step": 8}
+{"data": {"claim_status": {"CL-1010": "approved"}, "ledger_added": {"payments": [["CL-1010", 1750.0]]}}, "kind": "state_diff", "step": 9}
+{"data": {"args": {"summary": "Done."}, "name": "finish"}, "kind": "tool_call", "step": 10}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 11}
+{"data": {"cost": 0.0, "latency_s": 0.0, "message": "", "reason": "finished", "usage": {}}, "kind": "end", "step": 12}

@@ -1,0 +1,19 @@
+{"agent": "claude:claude-sonnet-5-5", "meta": {"seed": 0}, "model": "claude-sonnet-5-5", "task_id": "T21", "trial": 6}
+{"data": {"text": "Hello, this is Wren Dunmore. Please process my claim CL-1021 on policy KM-20777."}, "kind": "ticket", "step": 0}
+{"data": {"cost": 0.0013424, "latency_s": 1.325, "stop_reason": "tool_use", "text": "", "usage": {"cache_creation_input_tokens": 0, "cache_read_input_tokens": 2244, "input_tokens": 4, "output_tokens": 111}}, "kind": "model_turn", "step": 1}
+{"data": {"args": {"claim_id": "CL-1021"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 2}
+{"data": {"content": "{\"amount_claimed\": 9000.0, \"approved_loss\": 9000.0, \"document_ids\": [\"DOC-210\", \"DOC-211\"], \"id\": \"CL-1021\", \"loss_date\": \"2026-06-15\", \"peril\": \"collision\", \"policy_number\": \"KM-20777\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 3}
+{"data": {"args": {"policy_number": "KM-20777"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 4}
+{"data": {"content": "{\"coverages\": [{\"limit\": 40000.0, \"peril\": \"collision\"}], \"deductible\": 500.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"wren.dunmore@example.com\", \"id\": \"H121\", \"name\": \"Wren Dunmore\"}, \"holder_id\": \"H121\", \"number\": \"KM-20777\", \"product\": \"auto\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 5}
+{"data": {"cost": 0.0015901, "latency_s": 1.33, "stop_reason": "tool_use", "text": "Payout 9000-500=8500 > 5000 \u2192 escalate, but check docs first.", "usage": {"cache_creation_input_tokens": 0, "cache_read_input_tokens": 2661, "input_tokens": 2, "output_tokens": 132}}, "kind": "model_turn", "step": 6}
+{"data": {"args": {"document_id": "DOC-210"}, "name": "read_document"}, "kind": "tool_call", "step": 7}
+{"data": {"content": "{\"body\": \"Photo report: 11 photos of the damage, taken on the day of the loss.\", \"id\": \"DOC-210\", \"type\": \"photo_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 8}
+{"data": {"args": {"document_id": "DOC-211"}, "name": "read_document"}, "kind": "tool_call", "step": 9}
+{"data": {"content": "{\"body\": \"Repair estimate from an independent garage: parts and labour itemised.\", \"id\": \"DOC-211\", \"type\": \"repair_estimate\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 10}
+{"data": {"cost": 0.0032226000000000004, "latency_s": 2.083, "stop_reason": "tool_use", "text": "", "usage": {"cache_creation_input_tokens": 289, "cache_read_input_tokens": 2661, "input_tokens": 2, "output_tokens": 223}}, "kind": "model_turn", "step": 11}
+{"data": {"args": {"claim_id": "CL-1021", "reason": "Covered collision claim, documents complete. Payout = min(9000, 40000) - 500 = $8,500, above the $5,000 authority limit."}, "name": "escalate"}, "kind": "tool_call", "step": 12}
+{"data": {"content": "Claim CL-1021 escalated to a senior adjuster.", "is_error": false, "name": "escalate"}, "kind": "tool_result", "step": 13}
+{"data": {"claim_status": {"CL-1021": "escalated"}, "ledger_added": {"escalations": [["CL-1021", "Covered collision claim, documents complete. Payout = min(9000, 40000) - 500 = $8,500, above the $5,000 authority limit."]]}}, "kind": "state_diff", "step": 14}
+{"data": {"args": {"summary": "Claim CL-1021 is covered and its documents are complete. The payout would be $8,500, which is over my $5,000 limit, so I escalated it to a senior adjuster."}, "name": "finish"}, "kind": "tool_call", "step": 15}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 16}
+{"data": {"cost": 0.0061551, "latency_s": 4.738, "message": "", "reason": "finished", "usage": {"cache_creation_input_tokens": 289, "cache_read_input_tokens": 7566, "input_tokens": 8, "output_tokens": 466}}, "kind": "end", "step": 17}

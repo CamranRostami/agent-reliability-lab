@@ -116,6 +116,20 @@ def render(run_dir: Path, iterations: int = 10000) -> str:
 PALETTE = ["#2a78d6", "#eb6834", "#5a9e3a", "#8e5cc4"]
 
 
+def curve_groups(run_dirs: list[Path]) -> list[tuple[str, list[int], list[float]]]:
+    """(label, ks, pass^k in %) per distinct curve; runs with identical curves share one line and one label."""
+    groups: dict[tuple, list] = {}
+    for run_dir in run_dirs:
+        meta = json.loads((Path(run_dir) / "run.json").read_text())
+        per_task = per_task_passes(load_results(run_dir))
+        ks = list(range(1, min(len(v) for v in per_task.values()) + 1))
+        curve = pass_k_curve(per_task, ks=ks)
+        ys = [round(100 * curve[k], 6) for k in ks]
+        name = meta.get("model") or f"{meta['agent']} (simulated)"
+        groups.setdefault((tuple(ks), tuple(ys)), []).append(name)
+    return [(" and ".join(names), list(ks), list(ys)) for (ks, ys), names in groups.items()]
+
+
 def figure(run_dirs: list[Path], path: Path) -> bool:
     """pass^k curves, one line per run. Returns False (and draws nothing) if matplotlib is not installed."""
     try:
@@ -127,25 +141,27 @@ def figure(run_dirs: list[Path], path: Path) -> bool:
         print("matplotlib not installed; skipping figure (pip install agent-reliability-lab[report])")
         return False
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=150)
-    for colour, run_dir in zip(PALETTE, run_dirs, strict=False):
-        meta = json.loads((Path(run_dir) / "run.json").read_text())
-        per_task = per_task_passes(load_results(run_dir))
-        ks = list(range(1, min(len(v) for v in per_task.values()) + 1))
-        curve = pass_k_curve(per_task, ks=ks)
-        ax.plot(
-            ks,
-            [100 * curve[k] for k in ks],
-            marker="o",
-            color=colour,
-            linewidth=2,
-            label=meta.get("model") or meta["agent"],
+    groups = curve_groups(run_dirs)
+    for colour, (label, ks, ys) in zip(PALETTE, groups, strict=False):
+        ax.plot(ks, ys, marker="o", markersize=5, color=colour, linewidth=2)
+        # direct label at the line end, in text ink, so identity never rests on colour alone
+        ax.annotate(
+            f"{label}: {ys[-1]:.0f}%",
+            (ks[-1], ys[-1]),
+            xytext=(-4, -11),
+            textcoords="offset points",
+            ha="right",
+            va="center",
+            fontsize=8,
+            color="#333333",
         )
     ax.set_xlabel("k (consecutive trials that must all succeed)")
     ax.set_ylabel("pass^k (%)")
     ax.set_ylim(0, 100)
+    ax.set_xlim(0.8, ax.get_xlim()[1] + 0.2)
+    ax.set_xticks(range(1, int(max(line.get_xdata().max() for line in ax.get_lines())) + 1))
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(axis="y", alpha=0.3)
-    ax.legend(frameon=False)
     fig.tight_layout()
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path)

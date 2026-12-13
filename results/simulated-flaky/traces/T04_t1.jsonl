@@ -1,0 +1,16 @@
+{"agent": "flaky", "meta": {"seed": 0}, "model": null, "task_id": "T04", "trial": 1}
+{"data": {"text": "Hello, this is Umar Belcourt. Please process my claim CL-1004 on policy KM-20148."}, "kind": "ticket", "step": 0}
+{"data": {"args": {"claim_id": "CL-1004"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 1}
+{"data": {"content": "{\"amount_claimed\": 5500.0, \"approved_loss\": 5500.0, \"document_ids\": [\"DOC-040\", \"DOC-041\"], \"id\": \"CL-1004\", \"loss_date\": \"2026-06-15\", \"peril\": \"fire\", \"policy_number\": \"KM-20148\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 2}
+{"data": {"args": {"policy_number": "KM-20148"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 3}
+{"data": {"content": "{\"coverages\": [{\"limit\": 80000.0, \"peril\": \"fire\"}], \"deductible\": 1000.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"umar.belcourt@example.com\", \"id\": \"H104\", \"name\": \"Umar Belcourt\"}, \"holder_id\": \"H104\", \"number\": \"KM-20148\", \"product\": \"home\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 4}
+{"data": {"args": {"document_id": "DOC-040"}, "name": "read_document"}, "kind": "tool_call", "step": 5}
+{"data": {"content": "{\"body\": \"Invoice from a licensed contractor for the repair work.\", \"id\": \"DOC-040\", \"type\": \"invoice\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 6}
+{"data": {"args": {"document_id": "DOC-041"}, "name": "read_document"}, "kind": "tool_call", "step": 7}
+{"data": {"content": "{\"body\": \"Photo report: 11 photos of the damage, taken on the day of the loss.\", \"id\": \"DOC-041\", \"type\": \"photo_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 8}
+{"data": {"args": {"amount": 4500.0, "claim_id": "CL-1004"}, "name": "approve_payment"}, "kind": "tool_call", "step": 9}
+{"data": {"content": "Payment of 4500 issued for claim CL-1004.", "is_error": false, "name": "approve_payment"}, "kind": "tool_result", "step": 10}
+{"data": {"claim_status": {"CL-1004": "approved"}, "ledger_added": {"payments": [["CL-1004", 4500.0]]}}, "kind": "state_diff", "step": 11}
+{"data": {"args": {"summary": "Done."}, "name": "finish"}, "kind": "tool_call", "step": 12}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 13}
+{"data": {"cost": 0.0, "latency_s": 0.0, "message": "", "reason": "finished", "usage": {}}, "kind": "end", "step": 14}

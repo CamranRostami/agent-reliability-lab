@@ -109,3 +109,16 @@ def test_claude_run_refuses_over_budget(tmp_path):
 
 def test_episode_result_import_still_works():
     assert EpisodeResult("T01", 0, "pass").outcome == "pass"
+
+
+def test_curve_groups_merges_identical_runs(tmp_path):
+    from agent_reliability_lab.report import curve_groups
+
+    a = main(["run", "--agent", "oracle", "--tasks", "T01,T02", "--trials", "2", "--out", str(tmp_path / "a")])
+    b = main(["run", "--agent", "oracle", "--tasks", "T01,T02", "--trials", "2", "--out", str(tmp_path / "b")])
+    c = main(["run", "--agent", "reckless", "--tasks", "T01,T02", "--trials", "2", "--out", str(tmp_path / "c")])
+    assert a == b == c == 0
+    groups = curve_groups([tmp_path / "a", tmp_path / "b", tmp_path / "c"])
+    assert len(groups) == 2
+    assert groups[0][0] == "oracle (simulated) and oracle (simulated)" and groups[0][2] == [100.0, 100.0]
+    assert groups[1][0] == "reckless (simulated)" and groups[1][2] == [0.0, 0.0]

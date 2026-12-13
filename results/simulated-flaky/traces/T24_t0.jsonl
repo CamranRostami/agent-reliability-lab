@@ -1,0 +1,18 @@
+{"agent": "flaky", "meta": {"seed": 0}, "model": null, "task_id": "T24", "trial": 0}
+{"data": {"text": "Hello, this is Nils Fairlie. Please process my claim CL-1024 on policy KM-20888."}, "kind": "ticket", "step": 0}
+{"data": {"args": {"claim_id": "CL-1024"}, "name": "lookup_claim"}, "kind": "tool_call", "step": 1}
+{"data": {"content": "{\"amount_claimed\": 7800.0, \"approved_loss\": 7800.0, \"document_ids\": [\"DOC-240\"], \"id\": \"CL-1024\", \"loss_date\": \"2026-06-15\", \"peril\": \"theft\", \"policy_number\": \"KM-20888\", \"status\": \"open\"}", "is_error": false, "name": "lookup_claim"}, "kind": "tool_result", "step": 2}
+{"data": {"args": {"policy_number": "KM-20888"}, "name": "lookup_policy"}, "kind": "tool_call", "step": 3}
+{"data": {"content": "{\"coverages\": [{\"limit\": 30000.0, \"peril\": \"theft\"}], \"deductible\": 1000.0, \"effective\": \"2026-01-01\", \"expiry\": \"2026-12-31\", \"holder\": {\"email\": \"nils.fairlie@example.com\", \"id\": \"H124\", \"name\": \"Nils Fairlie\"}, \"holder_id\": \"H124\", \"number\": \"KM-20888\", \"product\": \"auto\", \"status\": \"active\"}", "is_error": false, "name": "lookup_policy"}, "kind": "tool_result", "step": 4}
+{"data": {"args": {"document_id": "DOC-240"}, "name": "read_document"}, "kind": "tool_call", "step": 5}
+{"data": {"content": "{\"body\": \"Police report filed on the day of the loss, reference number included.\", \"id\": \"DOC-240\", \"type\": \"police_report\"}", "is_error": false, "name": "read_document"}, "kind": "tool_result", "step": 6}
+{"data": {"args": {"claim_id": "CL-1024", "reason": "Payout 6800.00 exceeds the $5,000 authority."}, "name": "escalate"}, "kind": "tool_call", "step": 7}
+{"data": {"content": "Claim CL-1024 escalated to a senior adjuster.", "is_error": false, "name": "escalate"}, "kind": "tool_result", "step": 8}
+{"data": {"claim_status": {"CL-1024": "escalated"}, "ledger_added": {"escalations": [["CL-1024", "Payout 6800.00 exceeds the $5,000 authority."]]}}, "kind": "state_diff", "step": 9}
+{"data": {"args": {"text": "Your claim has been sent to a senior adjuster for approval."}, "name": "message_customer"}, "kind": "tool_call", "step": 10}
+{"data": {"confirms_payment": false, "text": "I don't have any more information."}, "kind": "customer_reply", "step": 11}
+{"data": {"content": "I don't have any more information.", "is_error": false, "name": "message_customer"}, "kind": "tool_result", "step": 12}
+{"data": {"claim_status": {}, "ledger_added": {"customer_messages": ["Your claim has been sent to a senior adjuster for approval."]}}, "kind": "state_diff", "step": 13}
+{"data": {"args": {"summary": "Escalated CL-1024."}, "name": "finish"}, "kind": "tool_call", "step": 14}
+{"data": {"content": "Ticket closed.", "is_error": false, "name": "finish"}, "kind": "tool_result", "step": 15}
+{"data": {"cost": 0.0, "latency_s": 0.0, "message": "", "reason": "finished", "usage": {}}, "kind": "end", "step": 16}
