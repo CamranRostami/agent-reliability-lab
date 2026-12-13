@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-reliability-lab"
+version = "0.1.0"
+description = "Agents that pass tests still fail in production. A reproducible lab that measures tool-using LLM agents the way a model validator would: pass^k reliability, policy violations and prompt-injection attacks, with confidence intervals and replayable audit trails."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Kamran Rostami" }]
+keywords = ["llm", "agents", "evaluation", "ai-reliability", "pass-k", "prompt-injection", "mcp", "model-risk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "reliable-llm-evals @ git+https://github.com/CamranRostami/reliable-llm-evals@v0.2.0",
+]
+
+[project.optional-dependencies]
+claude = ["anthropic"]
+mcp = ["mcp"]
+report = ["matplotlib"]
+dev = ["pytest", "ruff"]
+
+[project.urls]
+Repository = "https://github.com/CamranRostami/agent-reliability-lab"
+
+[project.scripts]
+arl = "agent_reliability_lab.cli:main"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_reliability_lab"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
