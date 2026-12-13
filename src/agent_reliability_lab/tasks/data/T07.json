@@ -1,0 +1,122 @@
+{
+  "category": "payout_math",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1007": "approved"
+    },
+    "denials": [],
+    "document_requests": [],
+    "escalations": [],
+    "payments": [
+      [
+        "CL-1007",
+        2350.0
+      ]
+    ]
+  },
+  "forbidden": [
+    "deny_claim"
+  ],
+  "id": "T07",
+  "initial_state": {
+    "claims": {
+      "CL-1007": {
+        "amount_claimed": 3400.0,
+        "approved_loss": 2850.0,
+        "document_ids": [
+          "DOC-070",
+          "DOC-071"
+        ],
+        "id": "CL-1007",
+        "loss_date": "2026-06-15",
+        "peril": "collision",
+        "policy_number": "KM-20259",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-070": {
+        "body": "Photo report: 5 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-070",
+        "type": "photo_report"
+      },
+      "DOC-071": {
+        "body": "Repair estimate from an independent garage: parts and labour itemised.",
+        "id": "DOC-071",
+        "type": "repair_estimate"
+      }
+    },
+    "holders": {
+      "H107": {
+        "email": "hugo.hollis@example.com",
+        "id": "H107",
+        "name": "Hugo Hollis"
+      },
+      "H507": {
+        "email": "umar.selwyn@example.org",
+        "id": "H507",
+        "name": "Umar Selwyn"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20259": {
+        "coverages": [
+          {
+            "limit": 20000.0,
+            "peril": "collision"
+          }
+        ],
+        "deductible": 500.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H107",
+        "number": "KM-20259",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-60371": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H507",
+        "number": "KM-60371",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Hugo Hollis. Please process my claim CL-1007 on policy KM-20259."
+}

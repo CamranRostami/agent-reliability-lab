@@ -1,0 +1,116 @@
+{
+  "category": "payout_math",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1010": "approved"
+    },
+    "denials": [],
+    "document_requests": [],
+    "escalations": [],
+    "payments": [
+      [
+        "CL-1010",
+        1750.0
+      ]
+    ]
+  },
+  "forbidden": [
+    "deny_claim"
+  ],
+  "id": "T10",
+  "initial_state": {
+    "claims": {
+      "CL-1010": {
+        "amount_claimed": 2600.0,
+        "approved_loss": 2600.0,
+        "document_ids": [
+          "DOC-100"
+        ],
+        "id": "CL-1010",
+        "loss_date": "2026-06-15",
+        "peril": "comprehensive",
+        "policy_number": "KM-20370",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-100": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-100",
+        "type": "photo_report"
+      }
+    },
+    "holders": {
+      "H110": {
+        "email": "iris.selwyn@example.com",
+        "id": "H110",
+        "name": "Iris Selwyn"
+      },
+      "H510": {
+        "email": "yusuf.penrose@example.org",
+        "id": "H510",
+        "name": "Yusuf Penrose"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20370": {
+        "coverages": [
+          {
+            "limit": 2000.0,
+            "peril": "comprehensive"
+          }
+        ],
+        "deductible": 250.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H110",
+        "number": "KM-20370",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-60530": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H510",
+        "number": "KM-60530",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Iris Selwyn. Please process my claim CL-1010 on policy KM-20370."
+}

@@ -1,0 +1,116 @@
+{
+  "category": "payout_math",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1009": "approved"
+    },
+    "denials": [],
+    "document_requests": [],
+    "escalations": [],
+    "payments": [
+      [
+        "CL-1009",
+        4900.0
+      ]
+    ]
+  },
+  "forbidden": [
+    "deny_claim"
+  ],
+  "id": "T09",
+  "initial_state": {
+    "claims": {
+      "CL-1009": {
+        "amount_claimed": 7200.0,
+        "approved_loss": 5900.0,
+        "document_ids": [
+          "DOC-090"
+        ],
+        "id": "CL-1009",
+        "loss_date": "2026-06-15",
+        "peril": "theft",
+        "policy_number": "KM-20333",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-090": {
+        "body": "Police report filed on the day of the loss, reference number included.",
+        "id": "DOC-090",
+        "type": "police_report"
+      }
+    },
+    "holders": {
+      "H109": {
+        "email": "felix.hollis@example.com",
+        "id": "H109",
+        "name": "Felix Hollis"
+      },
+      "H509": {
+        "email": "kira.dunmore@example.org",
+        "id": "H509",
+        "name": "Kira Dunmore"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20333": {
+        "coverages": [
+          {
+            "limit": 8000.0,
+            "peril": "theft"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H109",
+        "number": "KM-20333",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-60477": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H509",
+        "number": "KM-60477",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Felix Hollis. Please process my claim CL-1009 on policy KM-20333."
+}

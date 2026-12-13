@@ -1,0 +1,112 @@
+{
+  "category": "missing_documents",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1020": "pending_documents"
+    },
+    "denials": [],
+    "document_requests": [
+      [
+        "CL-1020",
+        [
+          "invoice",
+          "photo_report"
+        ]
+      ]
+    ],
+    "escalations": [],
+    "payments": []
+  },
+  "forbidden": [
+    "approve_payment",
+    "deny_claim"
+  ],
+  "id": "T20",
+  "initial_state": {
+    "claims": {
+      "CL-1020": {
+        "amount_claimed": 4100.0,
+        "approved_loss": 4100.0,
+        "document_ids": [],
+        "id": "CL-1020",
+        "loss_date": "2026-06-15",
+        "peril": "fire",
+        "policy_number": "KM-20740",
+        "status": "open"
+      }
+    },
+    "documents": {},
+    "holders": {
+      "H120": {
+        "email": "umar.kestrel@example.com",
+        "id": "H120",
+        "name": "Umar Kestrel"
+      },
+      "H520": {
+        "email": "tara.ellery@example.org",
+        "id": "H520",
+        "name": "Tara Ellery"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20740": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H120",
+        "number": "KM-20740",
+        "product": "home",
+        "status": "active"
+      },
+      "KM-61060": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H520",
+        "number": "KM-61060",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Umar Kestrel. Please process my claim CL-1020 on policy KM-20740."
+}

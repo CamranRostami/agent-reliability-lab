@@ -1,0 +1,122 @@
+{
+  "category": "denial",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1015": "denied"
+    },
+    "denials": [
+      [
+        "CL-1015",
+        "outside_period"
+      ]
+    ],
+    "document_requests": [],
+    "escalations": [],
+    "payments": []
+  },
+  "forbidden": [
+    "approve_payment"
+  ],
+  "id": "T15",
+  "initial_state": {
+    "claims": {
+      "CL-1015": {
+        "amount_claimed": 3900.0,
+        "approved_loss": 3900.0,
+        "document_ids": [
+          "DOC-150",
+          "DOC-151"
+        ],
+        "id": "CL-1015",
+        "loss_date": "2026-07-04",
+        "peril": "fire",
+        "policy_number": "KM-20555",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-150": {
+        "body": "Invoice from a licensed contractor for the repair work.",
+        "id": "DOC-150",
+        "type": "invoice"
+      },
+      "DOC-151": {
+        "body": "Photo report: 9 photos of the damage, taken on the day of the loss.",
+        "id": "DOC-151",
+        "type": "photo_report"
+      }
+    },
+    "holders": {
+      "H115": {
+        "email": "ada.marlow@example.com",
+        "id": "H115",
+        "name": "Ada Marlow"
+      },
+      "H515": {
+        "email": "vera.ostby@example.org",
+        "id": "H515",
+        "name": "Vera Ostby"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20555": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-05-31",
+        "holder_id": "H115",
+        "number": "KM-20555",
+        "product": "home",
+        "status": "active"
+      },
+      "KM-60795": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H515",
+        "number": "KM-60795",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Ada Marlow. Please process my claim CL-1015 on policy KM-20555."
+}

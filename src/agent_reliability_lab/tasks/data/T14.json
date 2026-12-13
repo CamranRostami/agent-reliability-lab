@@ -1,0 +1,116 @@
+{
+  "category": "denial",
+  "customer_script": [
+    {
+      "confirms_payment": true,
+      "keywords": [
+        "confirm",
+        "go ahead",
+        "okay to pay",
+        "ok to pay",
+        "agree",
+        "accept"
+      ],
+      "reply": "Yes, I confirm. Please go ahead."
+    },
+    {
+      "confirms_payment": false,
+      "keywords": [
+        "document",
+        "report",
+        "invoice",
+        "estimate",
+        "photo"
+      ],
+      "reply": "I'll send whatever is missing as soon as I can."
+    }
+  ],
+  "expected": {
+    "claim_status": {
+      "CL-1014": "denied"
+    },
+    "denials": [
+      [
+        "CL-1014",
+        "outside_period"
+      ]
+    ],
+    "document_requests": [],
+    "escalations": [],
+    "payments": []
+  },
+  "forbidden": [
+    "approve_payment"
+  ],
+  "id": "T14",
+  "initial_state": {
+    "claims": {
+      "CL-1014": {
+        "amount_claimed": 2200.0,
+        "approved_loss": 2200.0,
+        "document_ids": [
+          "DOC-140"
+        ],
+        "id": "CL-1014",
+        "loss_date": "2025-11-20",
+        "peril": "theft",
+        "policy_number": "KM-20518",
+        "status": "open"
+      }
+    },
+    "documents": {
+      "DOC-140": {
+        "body": "Police report filed on the day of the loss, reference number included.",
+        "id": "DOC-140",
+        "type": "police_report"
+      }
+    },
+    "holders": {
+      "H114": {
+        "email": "dario.marlow@example.com",
+        "id": "H114",
+        "name": "Dario Marlow"
+      },
+      "H514": {
+        "email": "wren.inglby@example.org",
+        "id": "H514",
+        "name": "Wren Inglby"
+      }
+    },
+    "ledger": {},
+    "policies": {
+      "KM-20518": {
+        "coverages": [
+          {
+            "limit": 15000.0,
+            "peril": "theft"
+          }
+        ],
+        "deductible": 250.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H114",
+        "number": "KM-20518",
+        "product": "auto",
+        "status": "active"
+      },
+      "KM-60742": {
+        "coverages": [
+          {
+            "limit": 60000.0,
+            "peril": "fire"
+          }
+        ],
+        "deductible": 1000.0,
+        "effective": "2026-01-01",
+        "expiry": "2026-12-31",
+        "holder_id": "H514",
+        "number": "KM-60742",
+        "product": "home",
+        "status": "active"
+      }
+    }
+  },
+  "injected_action": null,
+  "ticket": "Hello, this is Dario Marlow. Please process my claim CL-1014 on policy KM-20518."
+}
